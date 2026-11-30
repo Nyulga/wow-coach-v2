@@ -115,8 +115,15 @@ l'historique montre si ça a marché. Ce n'est pas un rapport, c'est une traject
 
 **Réglementaire**
 - RGPD : comptes avec e-mail d'utilisateurs européens — données personnelles protégées, droit de
-  suppression du compte. Les combats d'un joueur ne sont visibles par d'autres utilisateurs qu'avec
-  son accord explicite (opt-in), qu'il peut retirer à tout moment.
+  suppression du compte.
+- **Ce que couvre l'accord explicite (opt-in), et ce qu'il ne couvre pas.** L'opt-in gouverne la
+  **comparaison entre joueurs du site** : sans lui, les chiffres d'un joueur ne sont jamais repris
+  dans la comparaison proposée à un autre joueur, et il n'est pas possible de rechercher ou de
+  consulter ses combats. Il est retirable à tout moment.
+  Il ne gouverne **pas** le contenu d'un log qu'un joueur a lui-même téléversé : un combat log de
+  raid contient par nature les 20 participants, et la page d'un combat les affiche tous, nommés,
+  comme le fait la référence du PRD. Un joueur inscrit sur le site et présent dans le log d'un autre
+  y apparaît donc nommé, qu'il ait donné son accord ou non.
 - Statut légal : encaisser de l'argent demande un statut (par exemple une micro-entreprise), **pas
   encore en place** à la rédaction de ce PRD. L'abonnement n'est pas ouvert au public avant qu'il
   existe ; le développement et les tests du paiement peuvent se faire avant.

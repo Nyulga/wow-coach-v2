@@ -123,6 +123,7 @@ Source: docs/prd.md
 - [ ] AC4 — Sur un extrait de log de référence, les dégâts totaux de chaque joueur correspondent à ceux de Warcraft Logs pour le même combat, à la tolérance fixée en recherche.
 - [ ] AC5 — Mon personnage est mis en évidence dans la liste.
 - [ ] AC6 — Un combat sans aucun événement de dégât affiche une liste vide explicite, pas une erreur.
+- [ ] AC7 — **Tous les joueurs présents dans le combat sont affichés nommés, qu'ils soient inscrits sur le site ou non, et quel que soit leur réglage d'opt-in** : celui-ci ne gouverne que la comparaison entre joueurs du site, pas le contenu d'un log téléversé.
 
 ### Dependencies
 s02-upload-log-list-fights, s03-choose-my-character
@@ -173,6 +174,7 @@ Source: docs/prd.md
 - [ ] AC4 — Les soins d'un familier ou d'une invocation sont comptés dans ceux de son propriétaire.
 - [ ] AC5 — Sur un extrait de log de référence, les soins utiles de chaque joueur correspondent à ceux de Warcraft Logs pour le même combat, à la tolérance fixée en recherche.
 - [ ] AC6 — Un combat sans aucun événement de soin affiche une liste vide explicite, pas une erreur.
+- [ ] AC7 — Tous les soigneurs présents dans le combat sont affichés nommés, selon la même règle qu'en s04 AC7 : l'opt-in ne gouverne pas le contenu d'un log téléversé.
 
 ### Dependencies
 s04-fight-damage-by-player
@@ -397,7 +399,7 @@ Source: docs/prd.md
 - [ ] AC1 — Un réglage de mon compte, désactivé par défaut, autorise la comparaison de mes combats par d'autres joueurs.
 - [ ] AC2 — Sur un boss et une difficulté donnés, la comparaison montre mon chiffre clé face à ceux des joueurs ayant activé le réglage, à classe et spécialisation égales.
 - [ ] AC3 — Quand un joueur comparable a plusieurs combats sur ce boss et cette difficulté, **son meilleur chiffre clé** est retenu, et l'écran le dit.
-- [ ] AC4 — Un joueur qui n'a pas activé le réglage n'apparaît dans aucune comparaison, sous aucune forme.
+- [ ] AC4 — Un joueur qui n'a pas activé le réglage n'apparaît dans **aucune comparaison entre joueurs du site**, sous aucune forme, et ses combats ne peuvent être ni recherchés ni consultés par un autre joueur. Sa présence nominative dans le log qu'un autre joueur a téléversé n'est pas une comparaison : elle reste affichée (s04 AC7).
 - [ ] AC5 — Retirer mon accord me fait disparaître des comparaisons des autres dès l'appel suivant.
 - [ ] AC6 — Aucun joueur comparable : un message explicite, pas un écran vide.
 - [ ] AC7 — La comparaison ne révèle que le chiffre clé et le personnage, jamais l'e-mail du joueur comparé.
@@ -457,7 +459,7 @@ Source: docs/prd.md
 - [ ] AC8 — Un paiement refusé ou abandonné laisse le compte sans abonnement, avec un message clair et aucune limite levée.
 - [ ] AC9 — Un compte déjà abonné qui relance l'abonnement est informé qu'il l'est déjà, et aucun nouveau paiement ne lui est proposé.
 - [ ] AC10 — Le site ne conserve aucune donnée de carte bancaire.
-- [ ] AC11 — Tant que la résiliation (s18) n'est pas livrée, l'abonnement n'est pas ouvert au public : l'accès à la page d'abonnement est restreint aux comptes explicitement autorisés.
+- [ ] AC11 — **L'ouverture de l'abonnement au public est commandée par un réglage, fermé par défaut.** Fermé : la page d'abonnement affiche que l'abonnement n'est pas encore ouvert, et aucun paiement ne peut être lancé. Ouvert : le parcours des critères ci-dessus s'applique.
 
 ### Dependencies
 s01-sign-up-sign-in, s16-ai-coaching-weekly-limit
@@ -467,8 +469,7 @@ s01-sign-up-sign-in, s16-ai-coaching-weekly-limit
 - **Le retour du navigateur après paiement ne prouve rien.** Seule une notification signée du prestataire, vérifiée côté serveur, rend un compte abonné (AC4) — sinon l'abonnement se contourne en rejouant l'adresse de retour. Et le prestataire peut envoyer la même notification plusieurs fois, d'où AC5.
 - La page de paiement est fournie par le prestataire : aucune donnée de carte ne passe par le site ni n'y est conservée (AC10, contrainte du PRD). Le produit exact du prestataire se fixe **en recherche**.
 - Développement et tests en **mode test** du prestataire uniquement. Les clés vont dans `.env.local`, jamais dans le dépôt ni dans une page.
-- AC11 est une règle de mise en production, et elle est testable : sans elle, on vend un abonnement que personne ne peut résilier.
-- Contrainte légale du PRD : ouvrir l'abonnement au public demande un statut juridique **pas encore en place**.
+- AC11 est un **réglage**, pas une date ni un jalon : il se teste dans ses deux états, et aucune story ultérieure n'a besoin de le contredire. Ouvrir ce réglage est une décision humaine, hors code, qui demande **deux** choses réunies : la résiliation livrée (s18) — sinon on vend un abonnement que personne ne peut arrêter — et le **statut juridique**, que le PRD déclare pas encore en place. Ni l'une ni l'autre n'est un critère de cette story.
 
 ---
 
