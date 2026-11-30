@@ -71,7 +71,7 @@ Source: docs/prd.md
 - [ ] AC4 — Mes logs envoyés apparaissent dans une liste à moi, avec leur date d'envoi.
 - [ ] AC5 — Un log envoyé par un autre joueur n'apparaît pas dans ma liste, et son ouverture directe renvoie « introuvable ».
 - [ ] AC6 — Pendant un envoi long, l'interface indique que le traitement est en cours plutôt que de paraître figée.
-- [ ] AC7 — Un log de taille représentative (généré, noms fictifs) est traité jusqu'à la liste des combats sans échec ni dépassement de la limite retenue à l'architecture.
+- [ ] AC7 — Un log généré de **1 Go** (noms fictifs), taille des vrais logs annoncée au PRD, est traité jusqu'à la liste des combats sans échec ; la limite de taille retenue à l'architecture n'est jamais inférieure à 1 Go.
 - [ ] AC8 — **Un log dont la version de format n'est pas prise en charge est refusé**, avec un message qui dit laquelle il apporte et laquelle est attendue ; aucun combat n'est enregistré.
 - [ ] AC9 — Un log dont l'en-tête ne porte aucune version de format lisible est refusé de la même façon.
 
@@ -81,7 +81,7 @@ s01-sign-up-sign-in
 ### Agentic notes
 - **Risque (4)** : c'est la story qui porte le point dur du produit — taille des fichiers et budget. La fonction correspondante est notée 5 au PRD ; elle est découpée ici en « envoyer et lister les combats » (s02) puis « lire les chiffres d'un combat » (s04 et s06).
 - **Notée 4 et non 5** : la notation à l'aveugle a proposé 5 à cause de la taille des fichiers (plus d'1 Go). Ce n'est pas un signal de l'échelle : lire un fichier n'appelle aucun système externe. Ce poids est un risque d'architecture, tranché à `/ztp-architect`.
-- La limite de taille d'AC7 est fixée **à l'architecture**, pas inventée au plan : elle découle du choix de l'endroit où se fait la lecture.
+- La limite de taille d'AC7 est fixée **à l'architecture**, pas inventée au plan : elle découle du choix de l'endroit où se fait la lecture. Elle a un plancher de 1 Go, tiré de la contrainte « Volume » du PRD : une architecture qui ne tient pas 1 Go casse la boucle de valeur.
 - AC7 utilise un gros log **généré** avec des noms fictifs. Une vérification manuelle complémentaire avec un vrai log du porteur, jamais committé, est conseillée.
 - Le cloisonnement d'AC5 est une règle métier, pas un réglage : elle se teste.
 - **AC8 et AC9 sont ici et pas plus loin à dessein** : le contrôle de version doit exister avant que le moindre chiffre s'affiche (s04). Refuser vaut mieux qu'analyser de travers — contrainte du PRD. La liste des versions prises en charge est de la configuration ; s05 la rend visible et modifiable.
@@ -525,15 +525,15 @@ Source: docs/prd.md
 - [ ] AC1 — Un abonné renseigne son accès Warcraft Logs depuis son compte ; le site vérifie qu'il fonctionne avant de l'accepter.
 - [ ] AC2 — Un accès invalide est refusé avec un message clair et rien n'est conservé.
 - [ ] AC3 — Un accès accepté n'est jamais réaffiché en clair : la page indique seulement qu'un accès est enregistré, et depuis quand.
-- [ ] AC4 — Je peux retirer mon accès ; la comparaison aux meilleurs redevient indisponible et le dit.
+- [ ] AC4 — Je peux retirer mon accès ; il est effacé, et la page indique qu'aucun accès n'est enregistré.
 - [ ] AC5 — Un compte sans abonnement n'accède pas à cette page, et l'appel direct de l'enregistrement est refusé.
-- [ ] AC6 — Un accès devenu invalide ou révoqué côté Warcraft Logs produit un message clair à la prochaine utilisation, sans casser le reste du site.
 
 ### Dependencies
 s17-subscribe
 
 ### Agentic notes
-- **Risque (4)** : intégration tierce. L'accès est vérifié auprès de l'API Warcraft Logs (AC1), peut être révoqué de l'extérieur (AC6) et se conserve comme un secret (AC3).
+- **Risque (4)** : intégration tierce. L'accès est vérifié auprès de l'API Warcraft Logs (AC1) et se conserve comme un secret (AC3).
+- Ce que devient la comparaison quand l'accès manque ou est révoqué côté Warcraft Logs appartient à s20 (AC3 et AC8) : s19 ne livre que l'enregistrement de l'accès.
 - **Le site n'a pas de clé propre** : c'est une décision de périmètre du PRD, et elle supprime le risque de quota global. Ne jamais introduire de clé de repli côté site.
 - L'accès est une **donnée sensible** : conservé sans jamais être réaffiché (AC3), supprimé avec le compte (s21).
 - La forme exacte de cet accès côté Warcraft Logs (clé simple, ou identifiant et secret), ses limites d'appels et ce que ses conditions d'utilisation disent d'un usage par un tiers sont **à vérifier en recherche avant le plan de cette story**. Si les conditions l'interdisent, s19 et s20 s'arrêtent et remontent au porteur.
@@ -556,6 +556,7 @@ Source: docs/prd.md
 - [ ] AC5 — Aucune référence disponible pour cette classe, spécialisation, boss et difficulté : un message explicite.
 - [ ] AC6 — L'assistant IA branché peut lire cette comparaison pour mes combats.
 - [ ] AC7 — Un personnage tank voit que la comparaison ne s'applique pas à lui, avec la raison.
+- [ ] AC8 — Un accès devenu invalide ou révoqué côté Warcraft Logs produit un message clair qui invite à le renseigner de nouveau, et le reste de la page du combat continue de s'afficher.
 
 ### Dependencies
 s10-boss-progress-history, s11-connect-ai-assistant, s19-my-warcraftlogs-access
@@ -578,7 +579,7 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — Une page de mon compte propose la suppression, avec une confirmation explicite avant d'agir.
 - [ ] AC2 — Après suppression, la connexion avec mes anciens identifiants est refusée.
-- [ ] AC3 — La suppression efface mes logs, mes combats, mes conseils, mes personnages, mon accès Warcraft Logs et mon réglage d'opt-in.
+- [ ] AC3 — La suppression efface **mon compte lui-même, dont mon e-mail et mes identifiants**, ainsi que mes logs, mes combats, mes conseils, mes personnages, mon accès Warcraft Logs, mon réglage d'opt-in, mon compteur de coachings et les données d'abonnement gardées par le site. Une désactivation ne suffit pas : après suppression, plus aucune donnée rattachée à mon compte ne reste chez le site.
 - [ ] AC4 — Après suppression, je n'apparais plus dans aucune comparaison d'un autre joueur.
 - [ ] AC5 — Un abonnement actif est résilié par la suppression, et le prestataire de paiement n'est plus sollicité ensuite.
 - [ ] AC6 — Les appels de mon assistant IA sont refusés après la suppression.
