@@ -410,7 +410,7 @@ Source: docs/prd.md
 
 ### Acceptance criteria
 - [ ] AC1 — Un réglage de mon compte, désactivé par défaut, autorise la comparaison de mes combats par d'autres joueurs.
-- [ ] AC2 — Sur un boss et une difficulté donnés, la comparaison montre mon chiffre clé face à ceux des joueurs ayant activé le réglage et tenant **le même rôle** que moi (DPS avec DPS, soigneur avec soigneur), avec la classe et la spécialisation de chacun affichées.
+- [ ] AC2 — Depuis la page d'un de mes combats, la comparaison montre **le chiffre clé de ce combat-là** (pas mon meilleur ni mon dernier essai) face, sur le même boss et la même difficulté, à ceux des joueurs ayant activé le réglage et tenant **le même rôle** que moi (DPS avec DPS, soigneur avec soigneur), avec la classe et la spécialisation de chacun affichées.
 - [ ] AC3 — Je peux restreindre la comparaison à ma seule spécialisation ; si personne ne correspond, le message le dit et laisse la comparaison par rôle disponible.
 - [ ] AC4 — Quand un joueur comparable a plusieurs combats sur ce boss et cette difficulté, **son meilleur chiffre clé** est retenu, et l'écran le dit.
 - [ ] AC5 — Un joueur qui n'a pas activé le réglage n'apparaît dans **aucune comparaison entre joueurs du site**, sous aucune forme, et ses combats ne peuvent être ni recherchés ni consultés par un autre joueur. Sa présence nominative dans le log qu'un autre joueur a téléversé n'est pas une comparaison : elle reste affichée (s04 AC7).
@@ -528,7 +528,7 @@ Source: docs/prd.md
 - [ ] AC2 — Un accès invalide est refusé avec un message clair et rien n'est conservé.
 - [ ] AC3 — Un accès accepté n'est jamais réaffiché en clair : la page indique seulement qu'un accès est enregistré, et depuis quand.
 - [ ] AC4 — Je peux retirer mon accès ; il est effacé, et la page indique qu'aucun accès n'est enregistré.
-- [ ] AC5 — Un compte sans abonnement n'accède pas à cette page, et l'appel direct de l'enregistrement est refusé.
+- [ ] AC5 — Un compte sans abonnement ne peut pas enregistrer d'accès : le formulaire ne lui est pas proposé et l'appel direct de l'enregistrement est refusé. **Il voit en revanche si un accès est déjà enregistré et peut le retirer (AC4)**, par exemple après la fin de son abonnement.
 
 ### Dependencies
 s17-subscribe
