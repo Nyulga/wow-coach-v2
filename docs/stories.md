@@ -72,6 +72,8 @@ Source: docs/prd.md
 - [ ] AC5 — Un log envoyé par un autre joueur n'apparaît pas dans ma liste, et son ouverture directe renvoie « introuvable ».
 - [ ] AC6 — Pendant un envoi long, l'interface indique que le traitement est en cours plutôt que de paraître figée.
 - [ ] AC7 — Un log de taille représentative (généré, noms fictifs) est traité jusqu'à la liste des combats sans échec ni dépassement de la limite retenue à l'architecture.
+- [ ] AC8 — **Un log dont la version de format n'est pas prise en charge est refusé**, avec un message qui dit laquelle il apporte et laquelle est attendue ; aucun combat n'est enregistré.
+- [ ] AC9 — Un log dont l'en-tête ne porte aucune version de format lisible est refusé de la même façon.
 
 ### Dependencies
 s01-sign-up-sign-in
@@ -81,6 +83,7 @@ s01-sign-up-sign-in
 - La limite de taille d'AC7 est fixée **à l'architecture**, pas inventée au plan : elle découle du choix de l'endroit où se fait la lecture.
 - AC7 utilise un gros log **généré** avec des noms fictifs. Une vérification manuelle complémentaire avec un vrai log du porteur, jamais committé, est conseillée.
 - Le cloisonnement d'AC5 est une règle métier, pas un réglage : elle se teste.
+- **AC8 et AC9 sont ici et pas plus loin à dessein** : le contrôle de version doit exister avant que le moindre chiffre s'affiche (s04). Refuser vaut mieux qu'analyser de travers — contrainte du PRD. La liste des versions prises en charge est de la configuration ; s05 la rend visible et modifiable.
 - Référence : la page « rapport » de Warcraft Logs liste de la même façon les combats d'un log.
 
 ---
@@ -133,6 +136,7 @@ s02-upload-log-list-fights, s03-choose-my-character
 - **Risque (4)** : justesse des chiffres. C'est la story qui établit la confiance dans tout le produit ; un écart avec Warcraft Logs ruine la valeur du coaching.
 - Rattachement des familiers via `SPELL_SUMMON` et le propriétaire indiqué dans les champs du « combat log avancé ».
 - La tolérance d'AC4 est fixée **en recherche**, pas inventée au plan.
+- **Provenance de la référence d'AC4 : une comparaison manuelle, figée.** Mode opératoire à arrêter en recherche : prendre un combat d'un log réel du porteur, le réduire à un extrait court, remplacer les noms de personnages par des noms fictifs, relever **à la main** les totaux que Warcraft Logs affiche pour ce combat, et inscrire ces totaux attendus dans la fixture. **Aucun appel à l'API Warcraft Logs pendant un test** : le PRD en réserve l'usage à la comparaison aux meilleurs (s20), et le log réel n'est jamais committé.
 
 ---
 
@@ -147,19 +151,19 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — Le site affiche, à un endroit visible depuis l'envoi d'un log, **le patch du jeu** avec lequel ses chiffres sont compatibles.
 - [ ] AC2 — Il indique aussi la version du format de combat log attendue pour ce patch, afin qu'un refus soit compréhensible.
-- [ ] AC3 — Un log dont la version de format n'est pas prise en charge est refusé avec un message qui dit laquelle il apporte et laquelle est attendue ; aucun chiffre n'est affiché.
-- [ ] AC4 — Un log dont l'en-tête ne porte aucune version lisible est refusé de la même façon.
+- [ ] AC3 — Le message de refus d'un log non pris en charge (s02 AC8) nomme le patch attendu, et pas seulement la version de format.
+- [ ] AC4 — Changer la version prise en charge dans la configuration change ce qu'affichent AC1 et AC2, et ce que refuse s02, **sans modification du code**.
 - [ ] AC5 — Un log dont la version est prise en charge suit le parcours normal, sans avertissement.
 
 ### Dependencies
-s02-upload-log-list-fights, s04-fight-damage-by-player
+s02-upload-log-list-fights
 
 ### Agentic notes
 - **AC1 ne se déduit pas du log.** Un combat log porte une version de format (`COMBAT_LOG_VERSION`), jamais le numéro de patch du jeu. La correspondance patch ↔ version de format est une donnée que **nous** tenons à jour ; elle se fixe **en recherche**, à partir des logs d'exemple du porteur, et ne s'invente pas au plan.
 - Le patch et la version de format sont deux informations distinctes, et le PRD promet la première : un joueur sait quel patch il joue, pas quelle version son client écrit. AC2 donne la seconde pour rendre le refus lisible.
 - Les deux valeurs sont de la configuration, pas des constantes enfouies : elles changent à chaque patch.
-- Placée juste après s04 à dessein : entre ces deux mises en production, des chiffres s'affichent sans contrôle de version. L'écart doit rester court.
-- Refuser vaut mieux qu'analyser de travers : c'est une contrainte du PRD, pas un choix d'implémentation.
+- **Le refus d'un log non pris en charge est livré par s02 (AC8, AC9), pas ici.** Cette story livre la moitié « affichage » de la ligne du PRD, et rend la version supportée modifiable (AC4). Ainsi aucun chiffre ne peut s'afficher sans contrôle de version, même entre deux mises en production.
+- Elle ne dépend donc plus de s04 : elle peut être livrée avant ou après, sans fenêtre de chiffres non contrôlés.
 
 ---
 
@@ -185,6 +189,7 @@ s04-fight-damage-by-player
 
 ### Agentic notes
 - La tolérance d'AC5 est fixée **en recherche**, comme celle de s04 AC4, et pas inventée au plan.
+- La référence d'AC5 vient de la même fixture figée que s04 AC4, obtenue de la même façon : totaux relevés à la main sur Warcraft Logs, extrait court à noms fictifs, aucun appel à l'API pendant un test.
 - **Risque (4)** : justesse des chiffres, et les soins sont plus piégeux que les dégâts. Absorptions (`SPELL_ABSORBED`) attribuées au poseur du bouclier ; surplus présent dans `SPELL_HEAL` et `SPELL_PERIODIC_HEAL`.
 - Réutiliser la mécanique de rattachement des familiers posée par s04 plutôt que la réécrire.
 
@@ -402,20 +407,22 @@ Source: docs/prd.md
 
 ### Acceptance criteria
 - [ ] AC1 — Un réglage de mon compte, désactivé par défaut, autorise la comparaison de mes combats par d'autres joueurs.
-- [ ] AC2 — Sur un boss et une difficulté donnés, la comparaison montre mon chiffre clé face à ceux des joueurs ayant activé le réglage, à classe et spécialisation égales.
-- [ ] AC3 — Quand un joueur comparable a plusieurs combats sur ce boss et cette difficulté, **son meilleur chiffre clé** est retenu, et l'écran le dit.
-- [ ] AC4 — Un joueur qui n'a pas activé le réglage n'apparaît dans **aucune comparaison entre joueurs du site**, sous aucune forme, et ses combats ne peuvent être ni recherchés ni consultés par un autre joueur. Sa présence nominative dans le log qu'un autre joueur a téléversé n'est pas une comparaison : elle reste affichée (s04 AC7).
-- [ ] AC5 — Retirer mon accord me fait disparaître des comparaisons des autres dès l'appel suivant.
-- [ ] AC6 — Aucun joueur comparable : un message explicite, pas un écran vide.
-- [ ] AC7 — La comparaison ne révèle que le chiffre clé et le personnage, jamais l'e-mail du joueur comparé.
+- [ ] AC2 — Sur un boss et une difficulté donnés, la comparaison montre mon chiffre clé face à ceux des joueurs ayant activé le réglage et tenant **le même rôle** que moi (DPS avec DPS, soigneur avec soigneur), avec la classe et la spécialisation de chacun affichées.
+- [ ] AC3 — Je peux restreindre la comparaison à ma seule spécialisation ; si personne ne correspond, le message le dit et laisse la comparaison par rôle disponible.
+- [ ] AC4 — Quand un joueur comparable a plusieurs combats sur ce boss et cette difficulté, **son meilleur chiffre clé** est retenu, et l'écran le dit.
+- [ ] AC5 — Un joueur qui n'a pas activé le réglage n'apparaît dans **aucune comparaison entre joueurs du site**, sous aucune forme, et ses combats ne peuvent être ni recherchés ni consultés par un autre joueur. Sa présence nominative dans le log qu'un autre joueur a téléversé n'est pas une comparaison : elle reste affichée (s04 AC7).
+- [ ] AC6 — Retirer mon accord me fait disparaître des comparaisons des autres dès l'appel suivant.
+- [ ] AC7 — Aucun joueur comparable : un message explicite, pas un écran vide.
+- [ ] AC8 — La comparaison ne révèle que le chiffre clé et le personnage, jamais l'e-mail du joueur comparé.
 
 ### Dependencies
 s10-boss-progress-history
 
 ### Agentic notes
-- AC1 et AC4 traduisent une contrainte RGPD du PRD : l'opt-in est **désactivé par défaut** et retirable. Ce n'est pas un réglage de confort.
-- AC3 lève une ambiguïté qui, non tranchée, rend la comparaison non reproductible.
-- Au lancement, il n'y aura personne à qui se comparer : AC6 n'est pas un cas limite, c'est l'état normal des premières semaines.
+- AC1 et AC5 traduisent une contrainte RGPD du PRD : l'opt-in est **désactivé par défaut** et retirable. Ce n'est pas un réglage de confort.
+- **Pourquoi le rôle et non la classe.** Le PRD dit seulement « sur le même boss ». Filtrer d'emblée sur classe + spécialisation viderait la fonction : au lancement, trouver un autre Mage Givre opt-in sur le même boss à la même difficulté est improbable. Le rôle est le plus petit filtre qui garde le chiffre clé comparable — on ne compare pas un DPS à un HPS — et AC3 offre le resserrage par spécialisation quand les données le permettent. Interprétation volontaire, validée par le porteur.
+- AC4 lève une ambiguïté qui, non tranchée, rend la comparaison non reproductible.
+- Au lancement, il n'y aura personne à qui se comparer : AC7 n'est pas un cas limite, c'est l'état normal des premières semaines.
 
 ---
 
