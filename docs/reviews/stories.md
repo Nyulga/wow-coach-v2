@@ -1,162 +1,154 @@
 # Stories Review — Wow Coach V2
 
-**Sources reviewed** — `docs/prd.md` et `docs/stories.md` à HEAD `c304072` (branche `dev`, arbre
-propre, poussé sur `origin/dev`). Revue du 2026-11-30, en contexte neuf, lecture seule.
-Revues antérieures : `2235294`, puis `04f028f`.
-`Intent source: repo` et `docs/intents/` inexistant : aucun intent lié, les 24 stories portent
-`Source: docs/prd.md`. Périmètre approuvé = le PRD seul. Aucune source manquante ou inaccessible.
+**Sources reviewed** — `docs/prd.md` et `docs/stories.md` (24 stories) à HEAD `0e53f7b`
+(branche `dev`, « docs: blind complexity check - align 9 story notes with the scale »), avec la
+checklist `templates/stories-review-checklist.md`. Revue du 2026-11-30, en contexte neuf, lecture
+seule, par le sous-agent `stories-reviewer`. Revue antérieure : `c304072`.
 
-## Perimeter coverage
+- **Intents :** aucun. Il n'y a pas de dossier `docs/intents/`, et les 24 stories ont toutes
+  `Source: docs/prd.md` : le périmètre approuvé est le PRD seul.
+- **Aucune source ne manque.**
+- **Ancienne revue :** lue seulement après l'analyse, pour comparer ; ce n'est pas une source de
+  périmètre. Plusieurs notes ont changé depuis (s04 et s06 de 4 à 3, s10, s22 et s23 de 2 à 3,
+  s12, s19, s21 et s24 de 3 à 4).
 
-| PRD feature (In scope, 13 lignes) | Covered by | OK ? |
+## Couverture du périmètre
+
+| Fonction du PRD (In scope, 13 lignes) | Couverte par | OK ? |
 |---|---|---|
-| Comptes utilisateur : inscription, connexion | s01 (AC1-AC6) | ✅ |
-| Suppression de mon compte et de toutes mes données | s21 (AC1-AC7) + s24 AC11 | ✅ |
-| Comptes administrateurs : gérer les utilisateurs **et les logs** | s12 (rôle + frontière), s22 (AC1-AC5), s23 (AC1 liste, AC2 recherche, AC3-AC6 retrait) | ✅ la moitié « voir les logs » est désormais délivrée |
-| Envoi et lecture du combat log officiel (noté 5 au PRD) | s02 (4) puis s04, s06, s07, s08, s09 | ✅ le 5 est éclaté, aucune story ne reste à 5 |
-| Compatibilité avec le patch : affichage **et** refus | s05 AC1 (le **patch du jeu**), AC2-AC5 ; refus en s02 AC8/AC9 | ✅ les deux moitiés sont couvertes |
-| Vue détaillée d'un combat : dégâts, soins, buffs/debuffs, graphiques | s04, s06, s07, s08, s09 | ✅ |
-| Historique de mes logs et progression sur un même boss | s02 AC4/AC5, s10 | ✅ |
-| Accès MCP : lit le résumé, renvoie des conseils, affichés et gardés | s11 (AC3, AC4), s14 (AC1, AC2, AC5) | ✅ |
-| Doctrine servie par la plateforme, rédigée par l'admin | s12, s13 | ✅ |
-| Comparaison entre utilisateurs du site, opt-in | s15 | ✅ |
-| Comparaison aux meilleurs de ma spé, abonnés, accès du joueur, lisible par l'IA | s19, s20 (AC1, AC6) | ✅ |
-| Abonnement 5,99 €/mois illimité ; 3 coachings/semaine sinon ; lister reste gratuit ; IA du joueur non comprise | s16 (AC1, AC2), s17 (AC1, AC2, AC6, AC7), s18 | ✅ |
-| Partage sur Discord : chiffre clé, progression, dernier conseil | s24 (AC3) | ✅ |
+| Comptes : inscription, connexion | s01 | ✅ |
+| Suppression de mon compte et de toutes mes données | s21, s24 AC11 | ⚠️ couverte, mais les critères ne garantissent pas l'effacement du compte lui-même (M2) |
+| Admin : gérer les utilisateurs et les logs | s12 (rôle), s22, s23 | ✅ |
+| Envoi et lecture du combat log (noté 5) | s02, puis s04 et s06 | ⚠️ le 5 est bien découpé, mais aucun critère ne garantit qu'on accepte la taille réelle des logs (M3) |
+| Compatibilité patch : affichage et refus | s02 AC8/AC9 (refus), s05 (affichage et réglage) | ✅ |
+| Vue détaillée : dégâts, soins, buffs/debuffs, graphiques | s04, s06, s07, s08, s09 | ✅ |
+| Historique de mes logs et progression sur un boss | s02 AC4/AC5, s10 | ✅ |
+| Accès MCP : lecture du résumé, conseils affichés et gardés | s11, s14 | ✅ |
+| Doctrine rédigée par l'admin et servie à l'assistant | s12, s13 | ✅ |
+| Comparaison entre joueurs du site, avec accord (opt-in) | s15 | ✅ |
+| Comparaison aux meilleurs de ma spé (abonnés, accès du joueur, lisible par l'IA) | s19, s20 | ⚠️ le cas « accès révoqué » repose sur un critère de s19 intestable à sa livraison (M1) |
+| Abonnement 5,99 €, sinon 3 coachings par semaine | s16, s17, s18 | ✅ |
+| Partage Discord : chiffre clé, progression, dernier conseil | s24 | ✅ |
 
-- [x] Every feature of the PRD "In scope (core loop)" table is delivered by at least one story —
-  **les deux trous de couverture de la revue précédente sont réellement comblés** : s05 AC1 affiche
-  maintenant le patch du jeu (et AC2 la version de format, distinguée explicitement en note), et
-  s23 AC1/AC2 donnent à l'admin la vue et la recherche des logs avant le retrait.
-- [x] Every linked intent accepted and covered — sans objet, aucun intent.
+- [x] Chaque fonction « In scope » est livrée par au moins une story. Les trois réserves ⚠️ sont
+  des défauts de critères (major), pas des trous de couverture.
+- [x] Intents : sans objet.
 
-## Scope
+## Périmètre
 
-- [x] Any change to a PRD exclusion has an explicit approved intent decision — aucune exclusion
-  touchée, revérifiées une par une : aucun classement ni percentile (s20 le limite à la comparaison
-  autorisée), pas de replay, pas de live logging, aucune clé API côté site (s19 l'interdit
-  nommément), aucun autre usage de l'API, aucune version hors Retail (s02 AC2/AC8 refusent), un
-  seul palier et carte via prestataire (s17 AC10), aucune IA payée par le site (note s11), pas
-  d'app mobile, **pas de bot Discord ni de liaison de compte** (s24 : webhook sortant seul), pas de
-  gestion de guilde, pas de rôle coach (s15 AC5 interdit de rechercher ou consulter les combats
-  d'un non-opt-in), doctrine réservée à l'admin (s12 AC2).
-- [x] No story goes beyond the perimeter — « vue d'équipe / raid leader » réexaminée contre s04 AC1,
-  s06 AC1 et s23 AC1 : la table des joueurs d'un **combat** est autorisée par la contrainte RGPD du
-  PRD, et la liste admin des logs relève de la ligne « gérer les logs ». s03 n'est pas une ligne du
-  tableau mais le prérequis de « mon chiffre clé / ma progression » : admissible.
-- Le déplacement du refus de version de s05 vers s02 AC8/AC9 **ne crée pas de doublon de
-  périmètre** : s02 refuse, s05 affiche et rend modifiable. La frontière est écrite des deux côtés
-  (note s02, note s05) et les deux notes concordent.
+- [x] Aucune exclusion du PRD n'est réintroduite, vérifiées une par une :
+  - pas de classement ni de percentile : s20 affiche un écart en %, pas un rang ;
+  - pas de replay, pas d'envoi en direct, rien d'autre que Retail : s02 refuse les autres formats ;
+  - pas de clé Warcraft Logs fournie par le site : la note de s19 l'interdit ;
+  - aucun autre usage de l'API : note de s20 ; les tests de s04 n'appellent pas l'API ;
+  - une seule offre, paiement par carte via le prestataire, aucune IA payée par le site ;
+  - pas de bot Discord ni de liaison de compte : s24 n'utilise qu'un webhook sortant ;
+  - pas de rôle coach, pas de vue d'équipe : s04 AC7 respecte la contrainte RGPD du PRD ;
+  - doctrine modifiable par l'admin seulement : s12 AC2.
+- [x] Aucune story ne dépasse le périmètre. Le filtre par rôle de s15 est une interprétation du
+  PRD, pas un ajout.
 
-## Story quality
+## Qualité des stories
 
-- [x] Each story is an end-to-end shippable slice — aucune story « base de données », « parseur » ou
-  « couche API » : le parseur naît dans s02, le rôle admin dans s12, le serveur MCP dans s11, le
-  compteur dans s16, le webhook dans s24.
-- [x] Every acceptance criterion can become a test — tous les seuils renvoyés hors story nomment
-  désormais leur phase (s02 AC7 architecture, s04 AC4 et s06 AC5 recherche, s12 AC4 et s14 AC6
-  recherche) et s16 AC4 fixe la règle de semaine dans la story (lundi 00:00 UTC). Restent deux
-  clauses subjectives et une classification non établie (findings 1, 4).
-- [x] Agentic notes présentes et utiles dans les 24 stories — pièges nommés (`SPELL_SUMMON`,
-  `SPELL_ABSORBED`, recouvrement d'aura, quota concurrent, webhook forgé, conseil non fiable, 2 000
-  caractères Discord). La provenance de l'oracle de s04 AC4 et s06 AC5 est maintenant écrite noir
-  sur blanc — relevé manuel figé en fixture, aucun appel à l'API en test : le minor correspondant
-  est clos.
-- [x] Complexity scored ; aucun 5 ; les sept 4 (s02, s04, s06, s11, s17, s18, s20) énoncent chacun
-  leur risque. s21 est passée à 3 avec justification. Reste s23 (finding 2).
+- [x] Chaque story apporte une valeur de bout en bout ; aucune couche technique.
+- [ ] Chaque critère peut devenir un test : **non** (M1, M3, et les minors m5, m6).
+- [x] Les notes pour l'agent sont présentes et utiles dans les 24 stories.
+- [x] Chaque story a une complexité, aucune n'est notée 5. Les neuf stories notées 4 (s02, s11,
+  s12, s17, s18, s19, s20, s21, s24) énoncent toutes leur risque.
 
-## The list as a whole
+## La liste dans son ensemble
 
-- [x] Dependency order executable — les 24 listes de dépendances ne pointent que vers des numéros
-  inférieurs, aucun cycle. s05 ne dépend plus de s04 : plus de fenêtre où des chiffres s'affichent
-  sans contrôle de version, puisque le refus est en s02. Les listes complétées (s18 → s16,
-  s22 → s11/s12/s17, s23 → s02/s10/s12/s14/s15) sont exactes. **Toutes les références croisées ont
-  été revérifiées après renumérotation et sont justes** : s05 AC3 → s02 AC8, s06 AC7 et s15 AC5 →
-  s04 AC7, s14 AC5 → s10, note s16 → s17 AC6/AC7, note s18 → s17 **AC11** (l'obsolescence
-  précédente est corrigée), s24 AC11 → s21, note s21 « sept stories » = 7 dépendances.
-- [x] Ids well-formed, unique, stable — s01 à s24, format `s<number>-<slug>`, aucun doublon, aucun
-  trou.
-- [x] No overlap — s04/s06/s07/s08/s09 découpent la page de combat en tranches visibles distinctes ;
-  s16 (compteur) et s17 (levée) sont explicitement complémentaires ; s12 (rôle) / s22 / s23
-  réutilisent la même frontière. Seul point de friction : s05 AC4, qui assertionne le comportement
-  de s02 (finding 3).
+- [ ] Ordre des dépendances : pas de cycle, toutes les dépendances déclarées pointent vers des
+  stories antérieures, **mais une référence en avant dans s19** (M1) et une plus légère dans s03 (m7).
+- [x] Identifiants s01 à s24 bien formés (`s<number>-<slug>`), uniques, sans trou.
+- [ ] Pas de chevauchement : léger chevauchement de test entre s05 AC4 et s02 AC8 (m4).
 
 ## Findings
 
-1. **minor — la classification DPS / heal / tank n'est établie par aucune AC.** s10 AC5 (« un
-   personnage tank affiche ses essais sans chiffre clé »), s15 AC2/AC3 (« le même rôle que moi »),
-   s20 AC7 et la définition même de « chiffre clé » reposent tous sur une correspondance
-   spécialisation → rôle. Or s03 AC3 n'enregistre que « sa classe et sa spécialisation, lues dans
-   le log » : aucune story ne dit où cette correspondance est fixée, alors qu'elle est de la donnée
-   de jeu qui bouge avec les patchs — exactement le cas traité avec soin pour la version de format
-   (notes s02 et s05). Nommer la phase qui la fixe, comme ailleurs.
+**M1 — major — s19-my-warcraftlogs-access — critères qui dépendent d'une story plus tardive.**
+- AC4 (« la comparaison aux meilleurs redevient indisponible et le dit ») et AC6 (« un accès
+  révoqué produit un message clair à la prochaine utilisation ») décrivent le comportement de la
+  comparaison, qui n'existe qu'à s20, livrée après.
+- À la livraison de s19, l'accès ne sert qu'à la vérification d'AC1 : ces deux critères sont
+  intestables, ou poussent l'agent à construire une partie de s20 en avance.
+- s20 ne reprend pas le cas « accès révoqué » : son AC3 couvre l'absence d'accès, son AC4
+  l'indisponibilité de Warcraft Logs et le quota épuisé. L'exigence du PRD (« message clair s'il
+  est invalide ou révoqué ») ne tient donc qu'à un critère intestable.
+- Correction : limiter s19 AC4 à ce que s19 livre (l'accès est supprimé, la page indique qu'aucun
+  accès n'est enregistré) et déplacer le cas « révoqué » dans s20.
 
-2. **minor — s23-admin-delete-log, complexité 2.** AC4 efface en cascade les combats, chiffres et
-   conseils rattachés, et AC5 **recalcule la progression** du joueur. Sur l'échelle du PRD,
-   « business logic / several states » c'est 3, pas « form + persistence + list ». La story déclare
-   cinq dépendances et détruit la donnée de quatre autres stories ; avec `Flow threshold: 2`, un 2
-   l'envoie sur la piste courte. C'est le raisonnement qui a fait passer s21 de 2 à 3, appliqué à la
-   seule story destructrice restante.
+**M2 — major — s21-delete-my-account — l'effacement du compte lui-même n'est exigé par aucun critère.**
+- AC2 demande seulement que la connexion soit refusée : une simple désactivation (celle de s22)
+  le satisfait.
+- AC3 liste logs, combats, conseils, personnages, accès Warcraft Logs et réglage d'accord, mais
+  ni l'e-mail ni le compte, alors que la note de s01 dit que l'e-mail est une donnée personnelle.
+- Il ne cite pas non plus le compteur de coachings (s16) ni les traces d'abonnement côté site
+  (s17, s18).
+- Une suppression « douce » qui garde l'e-mail passerait tous les tests, contrairement à la
+  promesse du PRD (« toutes mes données », RGPD).
 
-3. **minor — s05 AC4 assertionne le comportement de s02.** « Changer la version prise en charge dans
-   la configuration change ce qu'affichent AC1 et AC2, **et ce que refuse s02**, sans modification
-   du code. » La note de s02 dit déjà que « la liste des versions prises en charge est de la
-   configuration » : la modifiabilité existe donc dès s02, et « s05 la rend visible et modifiable »
-   surestime ce que s05 ajoute. Conséquence concrète : le test gelé de s05 AC4 rejoue la règle de
-   refus de s02 AC8. Nommer la source de vérité unique — la configuration posée en s02 — et borner
-   AC4 à l'affichage, pour que deux tests gelés ne couvrent pas la même règle.
+**M3 — major — s02-upload-log-list-fights AC7 — « taille représentative » n'est pas défini.**
+- Le PRD dit que les logs réels pèsent de quelques centaines de Mo à plus d'1 Go, et que c'est le
+  cœur technique du produit.
+- AC7 renvoie la limite à l'architecture sans fixer de plancher : une architecture qui retiendrait
+  100 Mo ferait passer AC7, alors que la plupart des vrais logs seraient refusés.
+- Correction : relier ce critère à la taille annoncée par le PRD, ou dire explicitement que
+  l'architecture doit la couvrir.
 
-4. **minor — deux critères s'appuient sur « reste lisible », qui ne devient pas un test.** s09 AC4
-   (« le graphique reste lisible sur un combat court comme sur un combat long ») et s24 AC7 (« le
-   message publié reste lisible »). Dans les deux cas la partie testable est à côté : l'intervalle
-   d'échantillonnage s'adapte et est indiqué ; le message est tronqué sous la limite Discord. Garder
-   la clause mesurable et reléguer « lisible » au motif, sinon le test gelé portera sur un jugement.
+**m1 — minor — s03, s10, s15, s20 — rien ne dit où se fixe le lien spécialisation → rôle (DPS,
+soigneur, tank).** Le chiffre clé, le cas tank (s10 AC5, s20 AC7) et la comparaison par rôle (s15)
+en dépendent ; s03 AC3 n'enregistre que classe et spécialisation. Donnée du jeu qui change avec
+les patchs : nommer l'étape qui la fixe (la recherche, par exemple).
 
-5. **minor — s15, aucun critère pour un tank.** s10 AC5 et s20 AC7 traitent explicitement le cas
-   « ce personnage n'a pas de chiffre clé » ; s15 compare des chiffres clés et ne le fait pas. AC7
-   (« aucun joueur comparable ») dirait la mauvaise chose à un tank : le problème n'est pas l'absence
-   d'adversaire mais l'absence de chiffre comparable. Une AC de plus, cohérente avec les deux autres
-   stories de comparaison.
+**m2 — minor — s15-compare-with-opt-in — pas de critère pour un tank.** s10 et s20 traitent ce
+cas, s15 non ; AC7 (« aucun joueur comparable ») donnerait la mauvaise raison à un tank.
 
-6. **minor — le niveau de clé Mythique+ n'est jamais nommé comme donnée à lire.** La définition en
-   tête du document fait du niveau de clé la « difficulté » d'un M+, et s10 AC4 en dépend pour ne
-   jamais comparer un +8 à un +12. La story qui enregistre la difficulté est s02 (AC1), dont ni l'AC
-   ni les notes ne mentionnent cette extraction — là où les autres pièges de parsing sont nommés
-   événement par événement. Un oubli ici casse s10 AC4 sans qu'aucun test de s02 ne rougisse.
+**m3 — minor — s02 — le niveau de clé Mythique+ n'est cité nulle part comme donnée à lire dans le
+log**, alors que la définition de « même difficulté » et s10 AC4 en dépendent.
 
-### Observations, non comptées dans la sévérité
+**m4 — minor — s05 AC4 vérifie de nouveau la règle de refus de s02** (« … et ce que refuse s02 ») :
+deux tests pour la même règle. Limiter AC4 à l'affichage.
 
-- La note de s21 plaide 4 (« toucher une intégration et un paiement relève de 4 ») et inscrit 3.
-  Effet pratique nul — avec `Flow threshold: 2`, 3 comme 4 prennent la piste complète — et le risque
-  est énoncé.
-- La note de s15 revendique le filtrage par rôle comme « interprétation volontaire, validée par le
-  porteur ». Cette validation n'est pas vérifiable en contexte neuf, mais l'interprétation tient sur
-  le PRD lui-même : son « chiffre clé (DPS ou HPS) » rend une comparaison inter-rôles vide de sens,
-  et AC3 rend la spécialisation disponible. Le minor 9 de la revue précédente est traité.
-- s17 AC11 fermé par défaut laisse s19 et s20 inatteignables en production jusqu'à l'ouverture de
-  l'abonnement. C'est la contrainte de statut juridique du PRD, pas un défaut du découpage — mais le
-  critère de succès « tout le périmètre fonctionne en production » en dépend.
-- s17 AC5 « ne débite pas deux fois » décrit un effet côté prestataire ; ce que le site peut prouver
-  est l'idempotence de son traitement. Formulation, pas défaut.
-- s07 et s08 étendent la vue « tous les joueurs » au détail des sorts et des auras sans redire la
-  frontière de s04 AC7. Les AC restent cadrées « sur un combat » : pas de fuite, mais un rappel
-  protégerait d'une jointure inter-logs au plan.
+**m5 — minor — s09 AC4 et s24 AC7 — « reste lisible » est un jugement, pas un test.** Garder la
+partie mesurable : pour s09, l'intervalle d'échantillonnage s'adapte et est indiqué ; pour s24, le
+message est tronqué sous la limite de Discord.
+
+**m6 — minor — s20 AC1 — « les meilleurs joueurs » n'est pas défini** : ni leur nombre, ni le calcul
+de la référence (moyenne, médiane, meilleur). À trancher en recherche pour un test reproductible.
+
+**m7 — minor — s03 AC4 — « les écrans qui s'appuient dessus » n'existent pas encore à la livraison
+de s03** (ils arrivent avec s04 AC5 et s10). Limiter le critère à ce que s03 livre : le personnage
+proposé par défaut change.
+
+**m8 — minor — s21 — un administrateur peut supprimer son propre compte et laisser le site sans
+aucun admin.** s22 AC5 ne protège que contre la désactivation de soi-même.
+
+### Remarques, non comptées dans la sévérité
+
+- s16 compte un coaching à chaque lecture de résumé, comme le définit l'en-tête du document : un
+  assistant qui relit deux fois le même combat consomme deux coachings. À confirmer par le
+  porteur, ce n'est pas un défaut.
+- s11 AC4 (« résumé de mon personnage ») ne dit pas quoi faire pour un combat où aucun personnage
+  n'a été choisi ; s03 AC5 ne couvre que le site.
+- s17 AC11 est fermé par défaut : s19 et s20 resteront inaccessibles en production tant que
+  l'abonnement ne sera pas ouvert au public. C'est voulu par le PRD (statut juridique), mais le
+  critère de succès « tout fonctionne en production » en dépend.
 
 ## Verdict
 
-Les deux majors de la revue précédente sont **réellement clos**, et pas seulement touchés : s05 AC1
-promet bien le patch du jeu, avec la note qui explique pourquoi patch et version de format sont deux
-choses ; s23 AC1/AC2 rendent le retrait atteignable et délivrent la moitié « voir les logs » de la
-ligne PRD. Le déplacement du refus en s02 AC8/AC9 est, en plus, un meilleur découpage que celui
-demandé : aucun chiffre ne peut s'afficher avant le contrôle de version, et il supprime le minor
-d'ordonnancement sur s05. Les dix minors ont été traités, et les références croisées survivent à la
-renumérotation.
+Ce qui va bien : le périmètre est entièrement couvert sur le fond, aucune exclusion n'est
+réintroduite, le 5 du PRD est bien découpé et l'ordre des dépendances déclarées est exécutable de
+haut en bas.
 
-Les 13 lignes du périmètre sont couvertes, aucune exclusion n'est réintroduite, le 5 du PRD reste
-proprement éclaté, l'ordre est exécutable de haut en bas. Ce qui reste est de la finition : une
-classification de rôle sans phase assignée, un score à 3 pour s23, un chevauchement de test entre
-s05 AC4 et s02 AC8, deux « lisible » à muscler, un cas tank manquant en s15 et le niveau de clé M+ à
-nommer. Rien qui empêche de dériver les stories.
+Les trois majors sont des défauts réels de critères, qui se corrigent en quelques lignes de
+markdown mais passeraient sinon dans la recherche, le plan et les tests :
+- s19 contient des critères intestables à sa livraison, et le cas « accès révoqué » n'est
+  rattaché à aucun critère testable ;
+- s21 permet une suppression qui garde l'e-mail ;
+- s02 ne garantit pas qu'on accepte la taille des vrais logs.
 
-Max severity: minor
-Stories ready: yes
+Aucun finding n'est critical ; le « no » est le jugement du relecteur, qui recommande de corriger
+les trois majors avant la recherche. Les minors peuvent attendre.
+
+Max severity: major
+Stories ready: no
