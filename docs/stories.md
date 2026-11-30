@@ -284,6 +284,7 @@ Source: docs/prd.md
 - [ ] AC4 — Deux essais de difficultés différentes ne sont jamais comparés entre eux : chaque difficulté a sa propre progression.
 - [ ] AC5 — Un personnage tank affiche ses essais sans chiffre clé ni écart, avec la raison indiquée.
 - [ ] AC6 — Les essais d'un autre joueur n'apparaissent pas dans ma progression.
+- [ ] AC7 — **Seuls les essais d'un même personnage dans une même spécialisation sont comparés entre eux.** Un essai joué avec un autre personnage, ou avec le même personnage dans une autre spécialisation, ouvre une progression séparée et n'entre jamais dans le calcul d'un écart.
 
 ### Dependencies
 s03-choose-my-character, s04-fight-damage-by-player, s06-fight-healing-by-player
@@ -291,6 +292,7 @@ s03-choose-my-character, s04-fight-damage-by-player, s06-fight-healing-by-player
 ### Agentic notes
 - C'est la story qui rend l'hypothèse du PRD mesurable : sans elle, aucune progression n'est observable.
 - AC4 s'appuie sur la définition de « même difficulté » en tête de ce document — niveau de clé compris pour un Mythique+.
+- AC7 est une décision du porteur : une progression se mesure sur le même personnage dans la même spécialisation. Comparer un DPS à un HPS, ou deux spécialisations entre elles, donnerait un écart sans aucun sens. Les écarts repris par s14 (AC5) et s24 (AC3) héritent de cette règle.
 
 ---
 
