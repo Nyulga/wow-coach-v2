@@ -3,8 +3,10 @@
 > One story = one shippable slice, written to be executed by an agent.
 > Id format: `s<number>-<short-slug>` — reused in every pipeline file and in the branch name.
 
-Les stories sont numérotées dans leur ordre de dépendance : aucune ne suppose un travail non
-encore fait.
+Les stories sont numérotées dans leur ordre de dépendance, à une exception près : **s06
+(soigneurs) est placée après s14**, par décision du porteur, pour que le lot initial ne prenne en
+charge que les DPS. L'ordre du fichier reste l'ordre d'exécution : aucune story ne suppose un
+travail placé après elle.
 
 La mesure du signal de l'hypothèse (10 joueurs hors tank, 70 %, +5 %, 30 jours) se fait **hors
 produit**, par une requête directe sur les données : aucune story ne l'affiche.
@@ -12,6 +14,9 @@ produit**, par une requête directe sur les données : aucune story ne l'affiche
 ## Définitions valables pour toutes les stories
 
 - **Chiffre clé** : le DPS pour un DPS, le HPS pour un soigneur. Les tanks n'en ont pas.
+- **Soigneurs** : pris en charge à partir de s06. Avant elle, un soigneur voit ses dégâts, mais ni
+  HPS, ni progression, ni coaching sur ses soins : un message dit que les soigneurs ne sont pas
+  encore pris en charge.
 - **Même difficulté** : pour un raid, le même mode (Normal, Héroïque, Mythique). Pour un donjon
   Mythique+, **le même niveau de clé**. Comparer un +8 à un +12 n'est pas comparer la même chose.
 - **Un coaching** : la première lecture du résumé d'un combat par l'assistant IA dans une semaine
@@ -169,53 +174,26 @@ s02-upload-log-list-fights
 
 ---
 
-## Story s06-fight-healing-by-player — Voir les soins de chaque joueur sur un combat
-Source: docs/prd.md
-
-**As a** joueur **I want** voir les soins, le HPS et le surplus de soin de chaque joueur **so that** je juge l'efficacité des soigneurs.
-
-### Complexity
-3
-
-### Acceptance criteria
-- [ ] AC1 — La page d'un combat liste les joueurs avec leurs soins utiles, leur HPS et leur surplus de soin, triés par soins utiles décroissants.
-- [ ] AC2 — Le surplus de soin est exclu des soins utiles et affiché séparément.
-- [ ] AC3 — Les dégâts absorbés par un bouclier sont comptés comme soins du joueur qui a posé le bouclier.
-- [ ] AC4 — Les soins d'un familier ou d'une invocation sont comptés dans ceux de son propriétaire.
-- [ ] AC5 — Sur un extrait de log de référence, les soins utiles de chaque joueur correspondent à ceux de Warcraft Logs pour le même combat, à la tolérance fixée en recherche.
-- [ ] AC6 — Un combat sans aucun événement de soin affiche une liste vide explicite, pas une erreur.
-- [ ] AC7 — Tous les joueurs présents dans le combat sont affichés nommés, selon la même règle qu'en s04 AC7.
-
-### Dependencies
-s04-fight-damage-by-player
-
-### Agentic notes
-- La tolérance d'AC5 est fixée **en recherche**, comme celle de s04 AC4, et pas inventée au plan.
-- La référence d'AC5 vient de la même fixture figée que s04 AC4, obtenue de la même façon : totaux relevés à la main sur Warcraft Logs, extrait court à noms fictifs, aucun appel à l'API pendant un test.
-- **Risque** : justesse des chiffres, et les soins sont plus piégeux que les dégâts. Absorptions (`SPELL_ABSORBED`) attribuées au poseur du bouclier ; surplus présent dans `SPELL_HEAL` et `SPELL_PERIODIC_HEAL`.
-- Réutiliser la mécanique de rattachement des familiers posée par s04 plutôt que la réécrire.
-
----
-
 ## Story s07-player-spell-breakdown — Voir le détail des sorts d'un joueur
 Source: docs/prd.md
 
-**As a** joueur **I want** ouvrir un joueur sur un combat et voir ses sorts un par un **so that** je comprenne d'où viennent ses dégâts ou ses soins.
+**As a** joueur **I want** ouvrir un joueur sur un combat et voir ses sorts un par un **so that** je comprenne d'où viennent ses dégâts.
 
 ### Complexity
 3
 
 ### Acceptance criteria
-- [ ] AC1 — Ouvrir un joueur depuis la liste affiche ses sorts avec, pour chacun, le nombre d'utilisations et le total de dégâts ou de soins.
+- [ ] AC1 — Ouvrir un joueur depuis la liste affiche ses sorts avec, pour chacun, le nombre d'utilisations et le total de dégâts.
 - [ ] AC2 — La somme des sorts d'un joueur égale son total affiché dans la liste du combat.
 - [ ] AC3 — Les coups critiques sont distingués des coups normaux.
 - [ ] AC4 — Un sort venant d'un familier du joueur apparaît dans son détail, identifié comme tel.
 - [ ] AC5 — Un joueur sans aucun sort sur ce combat affiche un détail vide explicite.
 
 ### Dependencies
-s04-fight-damage-by-player, s06-fight-healing-by-player
+s04-fight-damage-by-player
 
 ### Agentic notes
+- Les sorts de soin arrivent avec s06, placée après s14 : cette story ne traite que les dégâts.
 - AC2 est le garde-fou : si le détail ne se raccorde pas au total, c'est le total ou le détail qui est faux.
 - Référence : la vue « par sort » d'un joueur dans Warcraft Logs.
 
@@ -246,25 +224,26 @@ s07-player-spell-breakdown
 
 ---
 
-## Story s09-fight-timeline-chart — Voir le DPS et le HPS au fil du combat
+## Story s09-fight-timeline-chart — Voir le DPS au fil du combat
 Source: docs/prd.md
 
-**As a** joueur **I want** un graphique de DPS et de HPS au fil du combat **so that** je voie les moments où je baisse.
+**As a** joueur **I want** un graphique de DPS au fil du combat **so that** je voie les moments où je baisse.
 
 ### Complexity
 3
 
 ### Acceptance criteria
 - [ ] AC1 — La page d'un combat affiche un graphique du DPS dans le temps pour mon personnage.
-- [ ] AC2 — Le même graphique montre le HPS quand mon personnage est un soigneur.
+- [ ] AC2 — Quand mon personnage est un soigneur, le graphique montre son DPS et un message indique que le suivi des soins n'est pas encore pris en charge.
 - [ ] AC3 — L'axe du temps couvre la durée du combat utilisée pour les totaux, et les deux concordent.
 - [ ] AC4 — Sur un combat court comme sur un combat long, l'intervalle d'échantillonnage s'adapte à la durée du combat et sa valeur est indiquée sur le graphique.
 - [ ] AC5 — Un combat trop court pour produire plus d'un point affiche un message plutôt qu'un graphique vide.
 
 ### Dependencies
-s04-fight-damage-by-player, s06-fight-healing-by-player
+s04-fight-damage-by-player
 
 ### Agentic notes
+- Le HPS dans le temps arrive avec s06, placée après s14 (décision du porteur : lot initial pour les DPS seulement).
 - Le graphique est aussi lu par l'assistant IA (s11) : les séries doivent être disponibles comme données, pas seulement dessinées.
 - AC3 évite le défaut classique : un graphique qui ne raconte pas la même histoire que les totaux.
 
@@ -286,9 +265,10 @@ Source: docs/prd.md
 - [ ] AC5 — Un personnage tank affiche ses essais sans chiffre clé ni écart, avec la raison indiquée.
 - [ ] AC6 — Les essais d'un autre joueur n'apparaissent pas dans ma progression.
 - [ ] AC7 — **Seuls les essais d'un même personnage dans une même spécialisation sont comparés entre eux.** Un essai joué avec un autre personnage, ou avec le même personnage dans une autre spécialisation, ouvre une progression séparée et n'entre jamais dans le calcul d'un écart.
+- [ ] AC8 — Un personnage soigneur affiche ses essais sans chiffre clé ni écart, avec un message qui dit que les soigneurs ne sont pas encore pris en charge.
 
 ### Dependencies
-s03-choose-my-character, s04-fight-damage-by-player, s06-fight-healing-by-player
+s03-choose-my-character, s04-fight-damage-by-player
 
 ### Agentic notes
 - C'est la story qui rend l'hypothèse du PRD mesurable : sans elle, aucune progression n'est observable.
@@ -309,10 +289,11 @@ Source: docs/prd.md
 - [ ] AC1 — Une page « Brancher mon assistant IA » donne l'adresse du serveur MCP et les étapes pour l'assistant retenu à l'architecture.
 - [ ] AC2 — Un assistant qui se branche doit passer par la connexion à mon compte ; sans elle, aucun outil ne renvoie de données.
 - [ ] AC3 — L'outil « lister mes combats » ne renvoie que mes combats (boss, difficulté, résultat, date).
-- [ ] AC4 — L'outil « lire le résumé d'un combat » renvoie le résumé chiffré de mon personnage : dégâts ou soins, détail des sorts, buffs et debuffs, DPS ou HPS dans le temps.
+- [ ] AC4 — L'outil « lire le résumé d'un combat » renvoie le résumé chiffré de mon personnage : dégâts, détail des sorts, buffs et debuffs, DPS dans le temps.
 - [ ] AC5 — Demander le résumé d'un combat d'un autre joueur renvoie « introuvable ».
 - [ ] AC6 — Le résumé ne contient jamais les événements bruts du log.
 - [ ] AC7 — Depuis le site, je peux couper l'accès de mon assistant ; ensuite, ses appels sont refusés.
+- [ ] AC8 — Pour un personnage soigneur, le résumé le signale : les soins ne sont pas encore pris en charge, et seuls ses dégâts sont résumés.
 
 ### Dependencies
 s03-choose-my-character, s07-player-spell-breakdown, s08-fight-buffs-debuffs, s09-fight-timeline-chart
@@ -398,6 +379,41 @@ s10-boss-progress-history, s11-connect-ai-assistant
 ### Agentic notes
 - Le texte vient d'une IA externe : **le traiter comme une donnée non fiable**. AC4 est la story qui le prouve.
 - AC5 est ce qui rend le signal de l'hypothèse mesurable : sans le marquage, impossible de dire quels essais ont été conseillés.
+
+---
+
+## Story s06-fight-healing-by-player — Prendre en charge les soigneurs : soins, HPS et coaching
+Source: docs/prd.md
+
+**As a** joueur soigneur **I want** voir les soins, le HPS et le surplus de soin de chaque joueur, et retrouver mes soins partout où le site montre mes chiffres **so that** je juge l'efficacité des soigneurs et que mon assistant me conseille aussi sur mes soins.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — La page d'un combat liste les joueurs avec leurs soins utiles, leur HPS et leur surplus de soin, triés par soins utiles décroissants.
+- [ ] AC2 — Le surplus de soin est exclu des soins utiles et affiché séparément.
+- [ ] AC3 — Les dégâts absorbés par un bouclier sont comptés comme soins du joueur qui a posé le bouclier.
+- [ ] AC4 — Les soins d'un familier ou d'une invocation sont comptés dans ceux de son propriétaire.
+- [ ] AC5 — Sur un extrait de log de référence, les soins utiles de chaque joueur correspondent à ceux de Warcraft Logs pour le même combat, à la tolérance fixée en recherche.
+- [ ] AC6 — Un combat sans aucun événement de soin affiche une liste vide explicite, pas une erreur.
+- [ ] AC7 — Tous les joueurs présents dans le combat sont affichés nommés, selon la même règle qu'en s04 AC7.
+- [ ] AC8 — Le détail des sorts d'un joueur (s07) donne aussi, pour chaque sort de soin, son nombre d'utilisations et son total de soins utiles ; la somme de ses sorts de soin égale son total de soins utiles dans la liste.
+- [ ] AC9 — Le graphique du combat (s09) montre le HPS dans le temps quand mon personnage est un soigneur.
+- [ ] AC10 — La progression d'un soigneur (s10) porte sur son HPS : chiffre clé et écart en %, avec les mêmes règles que pour un DPS.
+- [ ] AC11 — Le résumé lu par l'assistant IA (s11) contient, pour un soigneur, ses soins utiles, le détail de ses sorts de soin et son HPS dans le temps.
+- [ ] AC12 — Les messages « soigneurs pas encore pris en charge » de s09, s10 et s11 ne s'affichent plus.
+
+### Dependencies
+s04-fight-damage-by-player, s07-player-spell-breakdown, s09-fight-timeline-chart, s10-boss-progress-history, s11-connect-ai-assistant
+
+### Agentic notes
+- **Placée après s14 par décision du porteur** : le lot initial ne prend en charge que les DPS. Cette story ajoute les soigneurs à des écrans qui existent déjà (s07, s09, s10, s11) : les compléter, ne pas les dupliquer.
+- Taille : si le plan dépasse une dizaine de tâches, découper en deux (les soins du combat d'un côté, le soigneur dans les écrans existants de l'autre).
+- La tolérance d'AC5 est fixée **en recherche**, comme celle de s04 AC4, et pas inventée au plan.
+- La référence d'AC5 vient de la même fixture figée que s04 AC4, obtenue de la même façon : totaux relevés à la main sur Warcraft Logs, extrait court à noms fictifs, aucun appel à l'API pendant un test.
+- **Risque** : justesse des chiffres, et les soins sont plus piégeux que les dégâts. Absorptions (`SPELL_ABSORBED`) attribuées au poseur du bouclier ; surplus présent dans `SPELL_HEAL` et `SPELL_PERIODIC_HEAL`.
+- Réutiliser la mécanique de rattachement des familiers posée par s04 plutôt que la réécrire.
 
 ---
 
