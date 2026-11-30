@@ -78,6 +78,7 @@ s01-sign-up-sign-in
 
 ### Agentic notes
 - **Risque (4)** : c'est la story qui porte le point dur du produit — taille des fichiers et budget. La fonction correspondante est notée 5 au PRD ; elle est découpée ici en « envoyer et lister les combats » (s02) puis « lire les chiffres d'un combat » (s04 et s06).
+- La limite de taille d'AC7 est fixée **à l'architecture**, pas inventée au plan : elle découle du choix de l'endroit où se fait la lecture.
 - AC7 utilise un gros log **généré** avec des noms fictifs. Une vérification manuelle complémentaire avec un vrai log du porteur, jamais committé, est conseillée.
 - Le cloisonnement d'AC5 est une règle métier, pas un réglage : elle se teste.
 - Référence : la page « rapport » de Warcraft Logs liste de la même façon les combats d'un log.
@@ -183,6 +184,7 @@ Source: docs/prd.md
 s04-fight-damage-by-player
 
 ### Agentic notes
+- La tolérance d'AC5 est fixée **en recherche**, comme celle de s04 AC4, et pas inventée au plan.
 - **Risque (4)** : justesse des chiffres, et les soins sont plus piégeux que les dégâts. Absorptions (`SPELL_ABSORBED`) attribuées au poseur du bouclier ; surplus présent dans `SPELL_HEAL` et `SPELL_PERIODIC_HEAL`.
 - Réutiliser la mécanique de rattachement des familiers posée par s04 plutôt que la réécrire.
 
@@ -326,7 +328,7 @@ Source: docs/prd.md
 - [ ] AC1 — Un compte administrateur accède à une page d'édition de la doctrine et y enregistre un texte de consignes d'analyse.
 - [ ] AC2 — Un compte joueur qui tente d'ouvrir cette page est refusé, et l'appel direct de l'enregistrement est refusé aussi.
 - [ ] AC3 — Enregistrer une nouvelle version conserve la précédente et indique laquelle est active.
-- [ ] AC4 — Une doctrine vide ou trop longue pour être servie à un assistant est refusée avec un message clair.
+- [ ] AC4 — Une doctrine vide, ou dépassant la taille maximale **fixée en recherche**, est refusée avec un message clair.
 - [ ] AC5 — La page indique la date et l'auteur de la version active.
 
 ### Dependencies
@@ -379,7 +381,7 @@ Source: docs/prd.md
 - [ ] AC3 — Enregistrer un conseil sur le combat d'un autre joueur est refusé.
 - [ ] AC4 — Un conseil contenant du code ou du balisage s'affiche comme du texte, sans être exécuté.
 - [ ] AC5 — Dans ma progression (s10), les essais qui ont reçu un conseil sont signalés.
-- [ ] AC6 — Un conseil vide ou dépassant la taille retenue est refusé avec une réponse explicite.
+- [ ] AC6 — Un conseil vide, ou dépassant la taille maximale **fixée en recherche**, est refusé avec une réponse explicite.
 
 ### Dependencies
 s10-boss-progress-history, s11-connect-ai-assistant
@@ -426,10 +428,10 @@ Source: docs/prd.md
 3
 
 ### Acceptance criteria
-- [ ] AC1 — Un compte sans abonnement peut faire 3 coachings par semaine ; le 4ᵉ est refusé avec un message qui dit quand le compteur se réinitialise.
+- [ ] AC1 — Un compte soumis à la limite peut faire 3 coachings par semaine ; le 4ᵉ est refusé avec un message qui dit quand le compteur se réinitialise.
 - [ ] AC2 — Lister ses combats n'est pas décompté : seule la lecture du résumé d'un combat par l'assistant l'est.
-- [ ] AC3 — Le site affiche à un compte sans abonnement combien de coachings lui restent cette semaine.
-- [ ] AC4 — Le compteur se réinitialise au début de la semaine suivante, selon la règle de semaine fixée au plan et affichée au joueur.
+- [ ] AC3 — Le site affiche à un compte soumis à la limite combien de coachings lui restent cette semaine.
+- [ ] AC4 — Le compteur se réinitialise **le lundi à 00:00 UTC**, et cette règle est affichée au joueur.
 - [ ] AC5 — Un appel refusé pour dépassement ne consomme rien et ne crée aucun conseil.
 - [ ] AC6 — Deux appels simultanés sur le dernier coaching disponible n'en laissent passer qu'un.
 
@@ -439,7 +441,8 @@ s11-connect-ai-assistant
 ### Agentic notes
 - AC2 est la définition même du produit payant : elle vient du PRD, elle ne s'invente pas.
 - AC6 est le piège classique d'un quota : sans lui, la limite se contourne.
-- Ce que voit un **abonné** est traité par s17, qui lève la limite.
+- **À la livraison de cette story, l'abonnement n'existe pas encore : tous les comptes sont soumis à la limite.** C'est pourquoi les critères disent « un compte soumis à la limite » et non « un compte sans abonnement », qui désignerait un état inexistant. C'est s17 qui introduit la levée pour les abonnés (AC6) et l'affichage « illimité » (AC7).
+- La règle de semaine d'AC4 est fixée ici, pas au plan : lundi 00:00 UTC. Un fuseau fixe évite qu'un joueur gagne ou perde un coaching selon où il se trouve.
 
 ---
 
@@ -493,7 +496,7 @@ Source: docs/prd.md
 - [ ] AC6 — Résilier deux fois de suite ne produit ni erreur ni double traitement.
 
 ### Dependencies
-s17-subscribe
+s16-ai-coaching-weekly-limit, s17-subscribe
 
 ### Agentic notes
 - **Risque (4)** : les états du cycle de vie d'un abonnement arrivent de l'extérieur et pas toujours dans l'ordre. AC4 et AC6 sont là pour ça.
@@ -561,7 +564,7 @@ Source: docs/prd.md
 **As a** joueur **I want** supprimer mon compte et toutes mes données **so that** j'exerce mon droit à l'effacement.
 
 ### Complexity
-2
+3
 
 ### Acceptance criteria
 - [ ] AC1 — Une page de mon compte propose la suppression, avec une confirmation explicite avant d'agir.
@@ -576,6 +579,7 @@ Source: docs/prd.md
 s01-sign-up-sign-in, s02-upload-log-list-fights, s11-connect-ai-assistant, s14-ai-advice-on-fight, s15-compare-with-opt-in, s17-subscribe, s19-my-warcraftlogs-access
 
 ### Agentic notes
+- **Notée 3 et non 2** : l'effacement traverse sept stories, appelle le prestataire de paiement (AC5) et coupe l'accès MCP (AC6). Sur l'échelle du PRD, toucher une intégration et un paiement relève de 4 ; 3 est le plancher honnête. Avec `Flow threshold: 2`, elle prend donc la piste complète, ce qui est le bon traitement pour un risque RGPD.
 - Placée après toutes les stories qui créent de la donnée : **une suppression incomplète est un manquement RGPD**, et AC3 doit couvrir tout ce qui existe à ce moment-là.
 - Toute story ajoutée plus tard qui stocke une donnée personnelle doit compléter AC3. À rappeler à sa revue.
 - AC5 évite le pire des cas : un compte supprimé qui continue d'être débité.
@@ -598,7 +602,7 @@ Source: docs/prd.md
 - [ ] AC5 — Un administrateur ne peut pas se désactiver lui-même.
 
 ### Dependencies
-s12-admin-write-doctrine
+s11-connect-ai-assistant, s12-admin-write-doctrine, s17-subscribe
 
 ### Agentic notes
 - Le rôle administrateur et sa frontière d'autorisation existent déjà grâce à s12 : les réutiliser, ne pas en créer une seconde.
@@ -625,7 +629,7 @@ Source: docs/prd.md
 - [ ] AC7 — Un compte joueur ne peut ni ouvrir cette liste ni appeler le retrait administrateur, quel que soit le log visé.
 
 ### Dependencies
-s02-upload-log-list-fights, s12-admin-write-doctrine
+s02-upload-log-list-fights, s10-boss-progress-history, s12-admin-write-doctrine, s14-ai-advice-on-fight, s15-compare-with-opt-in
 
 ### Agentic notes
 - AC1 et AC2 délivrent la moitié « voir les logs » de la ligne du PRD : sans point d'entrée, le retrait d'AC3 n'est pas atteignable et la story ne se livre pas de bout en bout.
