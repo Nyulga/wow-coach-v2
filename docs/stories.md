@@ -551,8 +551,8 @@ Source: docs/prd.md
 4
 
 ### Acceptance criteria
-- [ ] AC1 — Sur un de mes combats, un abonné ayant renseigné son accès voit son chiffre clé face à celui des meilleurs joueurs de sa classe et spécialisation, sur le même boss et la même difficulté.
-- [ ] AC2 — L'écart est affiché en pourcentage, et la date de la référence utilisée est indiquée.
+- [ ] AC1 — Sur un de mes combats, un abonné ayant renseigné son accès voit son chiffre clé face à **la moyenne du chiffre clé des 10 meilleurs joueurs des régions EU et NA réunies**, de sa classe et spécialisation, sur le même boss et la même difficulté. S'il y en a moins de 10, la moyenne porte sur ceux qui existent et l'écran indique combien.
+- [ ] AC2 — L'écart entre mon chiffre clé et cette moyenne est affiché en pourcentage de la moyenne, et la date de la référence utilisée est indiquée.
 - [ ] AC3 — Un compte sans abonnement, ou sans accès renseigné, voit un message qui dit laquelle des deux conditions manque, pas un écran vide.
 - [ ] AC4 — Warcraft Logs indisponible ou quota de l'abonné épuisé : un message clair, et le reste de la page du combat continue de s'afficher.
 - [ ] AC5 — Aucune référence disponible pour cette classe, spécialisation, boss et difficulté : un message explicite.
@@ -565,6 +565,7 @@ s10-boss-progress-history, s11-connect-ai-assistant, s19-my-warcraftlogs-access
 
 ### Agentic notes
 - **Risque (4)** : dépendance à une API tierce appelée avec l'accès d'un joueur. AC4 est le cas normal, pas l'exception — un quota personnel s'épuise.
+- La référence d'AC1 (moyenne des 10 premiers, EU et NA réunies) est une décision du porteur. Que l'API Warcraft Logs permette de filtrer par région et de lire ces 10 chiffres est **à vérifier en recherche avant le plan** ; si ce n'est pas possible, remonter au porteur plutôt que changer la référence.
 - Le PRD limite strictement l'usage de l'API à cette comparaison : aucun import de rapport, aucun classement.
 - AC6 ferme la boucle du coaching : la comparaison n'a de valeur que si l'assistant peut s'appuyer dessus.
 
