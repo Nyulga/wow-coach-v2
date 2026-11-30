@@ -80,6 +80,7 @@ s01-sign-up-sign-in
 
 ### Agentic notes
 - **Risque (4)** : c'est la story qui porte le point dur du produit — taille des fichiers et budget. La fonction correspondante est notée 5 au PRD ; elle est découpée ici en « envoyer et lister les combats » (s02) puis « lire les chiffres d'un combat » (s04 et s06).
+- **Notée 4 et non 5** : la notation à l'aveugle a proposé 5 à cause de la taille des fichiers (plus d'1 Go). Ce n'est pas un signal de l'échelle : lire un fichier n'appelle aucun système externe. Ce poids est un risque d'architecture, tranché à `/ztp-architect`.
 - La limite de taille d'AC7 est fixée **à l'architecture**, pas inventée au plan : elle découle du choix de l'endroit où se fait la lecture.
 - AC7 utilise un gros log **généré** avec des noms fictifs. Une vérification manuelle complémentaire avec un vrai log du porteur, jamais committé, est conseillée.
 - Le cloisonnement d'AC5 est une règle métier, pas un réglage : elle se teste.
@@ -118,7 +119,7 @@ Source: docs/prd.md
 **As a** joueur **I want** voir les dégâts et le DPS de chaque joueur sur un combat **so that** je sache où je me situe.
 
 ### Complexity
-4
+3
 
 ### Acceptance criteria
 - [ ] AC1 — La page d'un combat liste les joueurs présents avec leurs dégâts totaux et leur DPS, triés par dégâts décroissants.
@@ -133,7 +134,7 @@ Source: docs/prd.md
 s02-upload-log-list-fights, s03-choose-my-character
 
 ### Agentic notes
-- **Risque (4)** : justesse des chiffres. C'est la story qui établit la confiance dans tout le produit ; un écart avec Warcraft Logs ruine la valeur du coaching.
+- **Risque** : justesse des chiffres. C'est la story qui établit la confiance dans tout le produit ; un écart avec Warcraft Logs ruine la valeur du coaching.
 - Rattachement des familiers via `SPELL_SUMMON` et le propriétaire indiqué dans les champs du « combat log avancé ».
 - La tolérance d'AC4 est fixée **en recherche**, pas inventée au plan.
 - **Provenance de la référence d'AC4 : une comparaison manuelle, figée.** Mode opératoire à arrêter en recherche : prendre un combat d'un log réel du porteur, le réduire à un extrait court, remplacer les noms de personnages par des noms fictifs, relever **à la main** les totaux que Warcraft Logs affiche pour ce combat, et inscrire ces totaux attendus dans la fixture. **Aucun appel à l'API Warcraft Logs pendant un test** : le PRD en réserve l'usage à la comparaison aux meilleurs (s20), et le log réel n'est jamais committé.
@@ -173,7 +174,7 @@ Source: docs/prd.md
 **As a** joueur **I want** voir les soins, le HPS et le surplus de soin de chaque joueur **so that** je juge l'efficacité des soigneurs.
 
 ### Complexity
-4
+3
 
 ### Acceptance criteria
 - [ ] AC1 — La page d'un combat liste les joueurs avec leurs soins utiles, leur HPS et leur surplus de soin, triés par soins utiles décroissants.
@@ -190,7 +191,7 @@ s04-fight-damage-by-player
 ### Agentic notes
 - La tolérance d'AC5 est fixée **en recherche**, comme celle de s04 AC4, et pas inventée au plan.
 - La référence d'AC5 vient de la même fixture figée que s04 AC4, obtenue de la même façon : totaux relevés à la main sur Warcraft Logs, extrait court à noms fictifs, aucun appel à l'API pendant un test.
-- **Risque (4)** : justesse des chiffres, et les soins sont plus piégeux que les dégâts. Absorptions (`SPELL_ABSORBED`) attribuées au poseur du bouclier ; surplus présent dans `SPELL_HEAL` et `SPELL_PERIODIC_HEAL`.
+- **Risque** : justesse des chiffres, et les soins sont plus piégeux que les dégâts. Absorptions (`SPELL_ABSORBED`) attribuées au poseur du bouclier ; surplus présent dans `SPELL_HEAL` et `SPELL_PERIODIC_HEAL`.
 - Réutiliser la mécanique de rattachement des familiers posée par s04 plutôt que la réécrire.
 
 ---
@@ -274,7 +275,7 @@ Source: docs/prd.md
 **As a** joueur **I want** voir mes essais successifs sur un même boss **so that** je sache si je progresse.
 
 ### Complexity
-2
+3
 
 ### Acceptance criteria
 - [ ] AC1 — Une page liste mes essais sur un boss donné à une difficulté donnée, du plus ancien au plus récent, avec la date et mon chiffre clé.
@@ -327,7 +328,7 @@ Source: docs/prd.md
 **As a** administrateur **I want** rédiger et mettre à jour la doctrine de coaching **so that** les conseils des assistants suivent notre méthode.
 
 ### Complexity
-3
+4
 
 ### Acceptance criteria
 - [ ] AC1 — Un compte administrateur accède à une page d'édition de la doctrine et y enregistre un texte de consignes d'analyse.
@@ -340,7 +341,7 @@ Source: docs/prd.md
 s01-sign-up-sign-in
 
 ### Agentic notes
-- **C'est la story qui introduit le rôle administrateur et la première frontière d'autorisation du produit.** AC2 n'est pas un détail : c'est la règle métier que toutes les stories admin suivantes réutiliseront.
+- **Risque (4)** : rôles. **C'est la story qui introduit le rôle administrateur et la première frontière d'autorisation du produit.** AC2 n'est pas un détail : c'est la règle métier que toutes les stories admin suivantes réutiliseront.
 - Le PRD exclut explicitement l'édition de la doctrine par un joueur.
 - Comment le premier compte administrateur est désigné est une **décision d'architecture**, pas un choix de cette story.
 - La doctrine est le cœur de la propriété intellectuelle du produit : elle se modifie sans redéploiement.
@@ -518,7 +519,7 @@ Source: docs/prd.md
 **As a** abonné **I want** renseigner mon propre accès à l'API Warcraft Logs **so that** le site puisse comparer mes combats aux meilleurs joueurs.
 
 ### Complexity
-3
+4
 
 ### Acceptance criteria
 - [ ] AC1 — Un abonné renseigne son accès Warcraft Logs depuis son compte ; le site vérifie qu'il fonctionne avant de l'accepter.
@@ -532,6 +533,7 @@ Source: docs/prd.md
 s17-subscribe
 
 ### Agentic notes
+- **Risque (4)** : intégration tierce. L'accès est vérifié auprès de l'API Warcraft Logs (AC1), peut être révoqué de l'extérieur (AC6) et se conserve comme un secret (AC3).
 - **Le site n'a pas de clé propre** : c'est une décision de périmètre du PRD, et elle supprime le risque de quota global. Ne jamais introduire de clé de repli côté site.
 - L'accès est une **donnée sensible** : conservé sans jamais être réaffiché (AC3), supprimé avec le compte (s21).
 - La forme exacte de cet accès côté Warcraft Logs (clé simple, ou identifiant et secret), ses limites d'appels et ce que ses conditions d'utilisation disent d'un usage par un tiers sont **à vérifier en recherche avant le plan de cette story**. Si les conditions l'interdisent, s19 et s20 s'arrêtent et remontent au porteur.
@@ -571,7 +573,7 @@ Source: docs/prd.md
 **As a** joueur **I want** supprimer mon compte et toutes mes données **so that** j'exerce mon droit à l'effacement.
 
 ### Complexity
-3
+4
 
 ### Acceptance criteria
 - [ ] AC1 — Une page de mon compte propose la suppression, avec une confirmation explicite avant d'agir.
@@ -586,7 +588,7 @@ Source: docs/prd.md
 s01-sign-up-sign-in, s02-upload-log-list-fights, s11-connect-ai-assistant, s14-ai-advice-on-fight, s15-compare-with-opt-in, s17-subscribe, s19-my-warcraftlogs-access
 
 ### Agentic notes
-- **Notée 3 et non 2** : l'effacement traverse sept stories, appelle le prestataire de paiement (AC5) et coupe l'accès MCP (AC6). Sur l'échelle du PRD, toucher une intégration et un paiement relève de 4 ; 3 est le plancher honnête. Avec `Flow threshold: 2`, elle prend donc la piste complète, ce qui est le bon traitement pour un risque RGPD.
+- **Risque (4)** : paiement. L'effacement traverse sept stories, résilie l'abonnement chez le prestataire de paiement (AC5) et coupe l'accès MCP (AC6).
 - Placée après toutes les stories qui créent de la donnée : **une suppression incomplète est un manquement RGPD**, et AC3 doit couvrir tout ce qui existe à ce moment-là.
 - Toute story ajoutée plus tard qui stocke une donnée personnelle doit compléter AC3. À rappeler à sa revue.
 - AC5 évite le pire des cas : un compte supprimé qui continue d'être débité.
@@ -599,7 +601,7 @@ Source: docs/prd.md
 **As a** administrateur **I want** voir les comptes et désactiver un compte abusif **so that** je protège le site.
 
 ### Complexity
-2
+3
 
 ### Acceptance criteria
 - [ ] AC1 — Un administrateur voit la liste des comptes avec leur date de création et leur état (actif, désactivé, abonné ou non).
@@ -612,6 +614,7 @@ Source: docs/prd.md
 s11-connect-ai-assistant, s12-admin-write-doctrine, s17-subscribe
 
 ### Agentic notes
+- **Notée 3 et non 4** : le signal « rôles » est porté par s12 ; ici il est réutilisé. La note vient des états à gérer : désactivation qui coupe aussi l'assistant (AC2), interdiction de se désactiver soi-même (AC5).
 - Le rôle administrateur et sa frontière d'autorisation existent déjà grâce à s12 : les réutiliser, ne pas en créer une seconde.
 - Désactiver n'est pas supprimer : la suppression reste le droit du joueur (s21).
 - AC5 évite de perdre tout accès administrateur par une fausse manœuvre.
@@ -624,7 +627,7 @@ Source: docs/prd.md
 **As a** administrateur **I want** retirer un log problématique **so that** le site reste propre.
 
 ### Complexity
-2
+3
 
 ### Acceptance criteria
 - [ ] AC1 — Un administrateur voit la liste des logs envoyés sur le site, avec pour chacun son propriétaire, sa date d'envoi et le boss concerné.
@@ -640,6 +643,7 @@ s02-upload-log-list-fights, s10-boss-progress-history, s12-admin-write-doctrine,
 
 ### Agentic notes
 - AC1 et AC2 délivrent la moitié « voir les logs » de la ligne du PRD : sans point d'entrée, le retrait d'AC3 n'est pas atteignable et la story ne se livre pas de bout en bout.
+- **Notée 3 et non 4** : le signal « rôles » est porté par s12 ; ici il est réutilisé (AC7). La note vient de la logique métier : retrait en cascade (AC4) et progression recalculée (AC5).
 - AC5 est le piège : retirer un log sans recalculer la progression laisse des écarts faux à l'écran.
 - Le rôle administrateur et sa frontière d'autorisation existent déjà grâce à s12 : les réutiliser pour AC7, ne pas en créer une seconde.
 - Référence : aucune ; c'est une fonction de modération propre à ce produit.
@@ -652,7 +656,7 @@ Source: docs/prd.md
 **As a** joueur **I want** publier mon combat dans un salon Discord **so that** ma guilde voie ma progression.
 
 ### Complexity
-3
+4
 
 ### Acceptance criteria
 - [ ] AC1 — Dans mes paramètres, j'enregistre l'adresse de webhook d'un salon Discord ; **une adresse qui n'est pas un webhook Discord est refusée** avec un message, et rien n'est conservé.
@@ -671,6 +675,7 @@ Source: docs/prd.md
 s10-boss-progress-history, s14-ai-advice-on-fight
 
 ### Agentic notes
+- **Risque (4)** : intégration externe. Le serveur appelle Discord avec une adresse fournie par l'utilisateur (AC1) et publie un texte non fiable venu de l'IA (AC6, AC7).
 - Le PRD exclut tout bot Discord, toute liaison d'un compte Discord et toute autre plateforme : un envoi de message vers un webhook, rien de plus. L'adresse du webhook se crée dans les paramètres du salon (Intégrations).
 - **Le serveur n'appelle jamais une autre adresse que `discord.com/api/webhooks/…`.** Une adresse fournie par l'utilisateur et appelée telle quelle ouvre une classe d'attaque (requête sortante forgée vers une cible choisie par l'utilisateur). AC1 valide l'adresse, et la validation se fait côté serveur avant chaque envoi, pas seulement à l'enregistrement.
 - **L'adresse du webhook est un secret** : quiconque la connaît peut publier dans le salon. Jamais réaffichée en entier, jamais journalisée.
