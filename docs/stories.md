@@ -417,6 +417,7 @@ Source: docs/prd.md
 - [ ] AC6 — Retirer mon accord me fait disparaître des comparaisons des autres dès l'appel suivant.
 - [ ] AC7 — Aucun joueur comparable : un message explicite, pas un écran vide.
 - [ ] AC8 — La comparaison ne révèle que le chiffre clé et le personnage, jamais l'e-mail du joueur comparé.
+- [ ] AC9 — **Les tanks ne sont pas pris en charge pour le moment** : sur un combat joué avec un tank, la comparaison n'est pas proposée et un message dit que les tanks ne sont pas encore pris en charge. Un tank n'est jamais comparé sur un autre chiffre (DPS, par exemple).
 
 ### Dependencies
 s10-boss-progress-history
@@ -674,6 +675,7 @@ Source: docs/prd.md
 - [ ] AC9 — Le message publié ne contient ni mon e-mail, ni les chiffres d'un autre joueur.
 - [ ] AC10 — Publier un combat qui n'est pas le mien est refusé.
 - [ ] AC11 — Supprimer mon compte supprime l'adresse de webhook enregistrée.
+- [ ] AC12 — **Les tanks ne sont pas pris en charge pour le moment** : sur un combat joué avec un tank, le partage n'est pas proposé, un message dit que les tanks ne sont pas encore pris en charge, et rien n'est publié.
 
 ### Dependencies
 s10-boss-progress-history, s14-ai-advice-on-fight
