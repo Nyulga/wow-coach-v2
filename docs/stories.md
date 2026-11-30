@@ -144,18 +144,21 @@ Source: docs/prd.md
 2
 
 ### Acceptance criteria
-- [ ] AC1 — Le site affiche, à un endroit visible depuis l'envoi d'un log, la version du format de combat log qu'il prend en charge.
-- [ ] AC2 — Un log dont la version de format n'est pas prise en charge est refusé avec un message qui dit laquelle il apporte et laquelle est attendue ; aucun chiffre n'est affiché.
-- [ ] AC3 — Un log dont l'en-tête ne porte aucune version lisible est refusé de la même façon.
-- [ ] AC4 — Un log dont la version est prise en charge suit le parcours normal, sans avertissement.
+- [ ] AC1 — Le site affiche, à un endroit visible depuis l'envoi d'un log, **le patch du jeu** avec lequel ses chiffres sont compatibles.
+- [ ] AC2 — Il indique aussi la version du format de combat log attendue pour ce patch, afin qu'un refus soit compréhensible.
+- [ ] AC3 — Un log dont la version de format n'est pas prise en charge est refusé avec un message qui dit laquelle il apporte et laquelle est attendue ; aucun chiffre n'est affiché.
+- [ ] AC4 — Un log dont l'en-tête ne porte aucune version lisible est refusé de la même façon.
+- [ ] AC5 — Un log dont la version est prise en charge suit le parcours normal, sans avertissement.
 
 ### Dependencies
 s02-upload-log-list-fights, s04-fight-damage-by-player
 
 ### Agentic notes
+- **AC1 ne se déduit pas du log.** Un combat log porte une version de format (`COMBAT_LOG_VERSION`), jamais le numéro de patch du jeu. La correspondance patch ↔ version de format est une donnée que **nous** tenons à jour ; elle se fixe **en recherche**, à partir des logs d'exemple du porteur, et ne s'invente pas au plan.
+- Le patch et la version de format sont deux informations distinctes, et le PRD promet la première : un joueur sait quel patch il joue, pas quelle version son client écrit. AC2 donne la seconde pour rendre le refus lisible.
+- Les deux valeurs sont de la configuration, pas des constantes enfouies : elles changent à chaque patch.
 - Placée juste après s04 à dessein : entre ces deux mises en production, des chiffres s'affichent sans contrôle de version. L'écart doit rester court.
 - Refuser vaut mieux qu'analyser de travers : c'est une contrainte du PRD, pas un choix d'implémentation.
-- La version prise en charge est une donnée de configuration, pas une constante enfouie : elle change à chaque patch.
 
 ---
 
@@ -494,7 +497,7 @@ s17-subscribe
 
 ### Agentic notes
 - **Risque (4)** : les états du cycle de vie d'un abonnement arrivent de l'extérieur et pas toujours dans l'ordre. AC4 et AC6 sont là pour ça.
-- Une fois cette story livrée, la restriction d'AC8 de s17 est levée et l'abonnement peut s'ouvrir au public — sous réserve du statut juridique.
+- Cette story livrée, **l'une des deux conditions pour ouvrir le réglage d'AC11 de s17 est remplie** ; l'autre est le statut juridique. Ouvrir ce réglage reste une décision humaine, hors de cette story : aucune AC d'ici ne contredit s17.
 - Le PRD ne prévoit pas la consultation des factures : hors périmètre tant qu'un intent ne l'ajoute pas.
 
 ---
@@ -613,17 +616,21 @@ Source: docs/prd.md
 2
 
 ### Acceptance criteria
-- [ ] AC1 — Un administrateur retire un log ; il n'apparaît plus ni chez son propriétaire, ni dans les comparaisons.
-- [ ] AC2 — Les combats, chiffres et conseils rattachés à ce log sont retirés avec lui.
-- [ ] AC3 — La progression du joueur sur le boss concerné se recalcule sans l'essai retiré.
-- [ ] AC4 — Un compte joueur ne peut pas retirer le log d'un autre joueur.
-- [ ] AC5 — Le retrait demande une confirmation explicite.
+- [ ] AC1 — Un administrateur voit la liste des logs envoyés sur le site, avec pour chacun son propriétaire, sa date d'envoi et le boss concerné.
+- [ ] AC2 — Il peut restreindre cette liste à un joueur ou à un boss donné, pour retrouver un log précis.
+- [ ] AC3 — Il retire un log ; celui-ci n'apparaît plus ni chez son propriétaire, ni dans les comparaisons.
+- [ ] AC4 — Les combats, chiffres et conseils rattachés à ce log sont retirés avec lui.
+- [ ] AC5 — La progression du joueur sur le boss concerné se recalcule sans l'essai retiré.
+- [ ] AC6 — Le retrait demande une confirmation explicite.
+- [ ] AC7 — Un compte joueur ne peut ni ouvrir cette liste ni appeler le retrait administrateur, quel que soit le log visé.
 
 ### Dependencies
 s02-upload-log-list-fights, s12-admin-write-doctrine
 
 ### Agentic notes
-- AC3 est le piège : retirer un log sans recalculer la progression laisse des écarts faux à l'écran.
+- AC1 et AC2 délivrent la moitié « voir les logs » de la ligne du PRD : sans point d'entrée, le retrait d'AC3 n'est pas atteignable et la story ne se livre pas de bout en bout.
+- AC5 est le piège : retirer un log sans recalculer la progression laisse des écarts faux à l'écran.
+- Le rôle administrateur et sa frontière d'autorisation existent déjà grâce à s12 : les réutiliser pour AC7, ne pas en créer une seconde.
 - Référence : aucune ; c'est une fonction de modération propre à ce produit.
 
 ---
