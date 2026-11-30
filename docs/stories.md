@@ -14,7 +14,8 @@ produit**, par une requête directe sur les données : aucune story ne l'affiche
 - **Chiffre clé** : le DPS pour un DPS, le HPS pour un soigneur. Les tanks n'en ont pas.
 - **Même difficulté** : pour un raid, le même mode (Normal, Héroïque, Mythique). Pour un donjon
   Mythique+, **le même niveau de clé**. Comparer un +8 à un +12 n'est pas comparer la même chose.
-- **Un coaching** : un appel de l'assistant IA qui lit le résumé d'un combat. Lister ses combats
+- **Un coaching** : la première lecture du résumé d'un combat par l'assistant IA dans une semaine
+  donnée. Relire un combat déjà compté cette semaine n'en est pas un nouveau. Lister ses combats
   n'en est pas un.
 
 ## Pièges communs à toutes les stories qui lisent un log
@@ -65,13 +66,13 @@ Source: docs/prd.md
 4
 
 ### Acceptance criteria
-- [ ] AC1 — Envoyer un combat log valide l'enregistre et affiche la liste des combats de boss qu'il contient, avec pour chacun le nom du boss, la difficulté, le résultat (réussi ou non) et la durée.
+- [ ] AC1 — Envoyer un combat log valide l'enregistre et affiche la liste des combats de boss qu'il contient, avec pour chacun le nom du boss, la difficulté (et, pour un donjon Mythique+, **le niveau de clé**), le résultat (réussi ou non) et la durée.
 - [ ] AC2 — Un fichier qui n'est pas un combat log WoW est refusé avec un message clair, et rien n'est enregistré.
 - [ ] AC3 — La liste ne montre que les combats de boss : les combats contre des créatures ordinaires n'y figurent pas.
 - [ ] AC4 — Mes logs envoyés apparaissent dans une liste à moi, avec leur date d'envoi.
 - [ ] AC5 — Un log envoyé par un autre joueur n'apparaît pas dans ma liste, et son ouverture directe renvoie « introuvable ».
 - [ ] AC6 — Pendant un envoi long, l'interface indique que le traitement est en cours plutôt que de paraître figée.
-- [ ] AC7 — Un log généré de **1 Go** (noms fictifs), taille des vrais logs annoncée au PRD, est traité jusqu'à la liste des combats sans échec ; la limite de taille retenue à l'architecture n'est jamais inférieure à 1 Go.
+- [ ] AC7 — Un log généré de **3 Go** (noms fictifs) est traité jusqu'à la liste des combats sans échec ; la limite de taille retenue à l'architecture n'est jamais inférieure à 3 Go.
 - [ ] AC8 — **Un log dont la version de format n'est pas prise en charge est refusé**, avec un message qui dit laquelle il apporte et laquelle est attendue ; aucun combat n'est enregistré.
 - [ ] AC9 — Un log dont l'en-tête ne porte aucune version de format lisible est refusé de la même façon.
 
@@ -81,7 +82,7 @@ s01-sign-up-sign-in
 ### Agentic notes
 - **Risque (4)** : c'est la story qui porte le point dur du produit — taille des fichiers et budget. La fonction correspondante est notée 5 au PRD ; elle est découpée ici en « envoyer et lister les combats » (s02) puis « lire les chiffres d'un combat » (s04 et s06).
 - **Notée 4 et non 5** : la notation à l'aveugle a proposé 5 à cause de la taille des fichiers (plus d'1 Go). Ce n'est pas un signal de l'échelle : lire un fichier n'appelle aucun système externe. Ce poids est un risque d'architecture, tranché à `/ztp-architect`.
-- La limite de taille d'AC7 est fixée **à l'architecture**, pas inventée au plan : elle découle du choix de l'endroit où se fait la lecture. Elle a un plancher de 1 Go, tiré de la contrainte « Volume » du PRD : une architecture qui ne tient pas 1 Go casse la boucle de valeur.
+- La limite de taille d'AC7 est fixée **à l'architecture**, pas inventée au plan : elle découle du choix de l'endroit où se fait la lecture. Elle a un plancher de **3 Go**, fixé par le porteur au-dessus de la contrainte « Volume » du PRD (« de quelques centaines de Mo à plus d'1 Go ») pour couvrir les plus gros logs de raid : une architecture qui ne tient pas 3 Go casse la boucle de valeur.
 - AC7 utilise un gros log **généré** avec des noms fictifs. Une vérification manuelle complémentaire avec un vrai log du porteur, jamais committé, est conseillée.
 - Le cloisonnement d'AC5 est une règle métier, pas un réglage : elle se teste.
 - **AC8 et AC9 sont ici et pas plus loin à dessein** : le contrôle de version doit exister avant que le moindre chiffre s'affiche (s04). Refuser vaut mieux qu'analyser de travers — contrainte du PRD. La liste des versions prises en charge est de la configuration ; s05 la rend visible et modifiable.
@@ -101,7 +102,7 @@ Source: docs/prd.md
 - [ ] AC1 — Sur un log envoyé, je choisis mon personnage parmi ceux qu'il contient ; le choix est enregistré sur mon compte.
 - [ ] AC2 — Un personnage déjà choisi est proposé par défaut sur les logs suivants où il apparaît.
 - [ ] AC3 — Le personnage retenu porte sa classe et sa spécialisation, lues dans le log.
-- [ ] AC4 — Je peux changer mon personnage ; les écrans qui s'appuient dessus reflètent le nouveau choix.
+- [ ] AC4 — Je peux changer le personnage choisi sur un log ; le nouveau choix est enregistré pour ce log et devient celui proposé par défaut sur les logs suivants (AC2).
 - [ ] AC5 — Un log où mon personnage n'apparaît pas me le dit clairement plutôt que d'afficher un écran vide.
 
 ### Dependencies
@@ -128,7 +129,7 @@ Source: docs/prd.md
 - [ ] AC4 — Sur un extrait de log de référence, les dégâts totaux de chaque joueur correspondent à ceux de Warcraft Logs pour le même combat, à la tolérance fixée en recherche.
 - [ ] AC5 — Mon personnage est mis en évidence dans la liste.
 - [ ] AC6 — Un combat sans aucun événement de dégât affiche une liste vide explicite, pas une erreur.
-- [ ] AC7 — **Tous les joueurs présents dans le combat sont affichés nommés, qu'ils soient inscrits sur le site ou non, et quel que soit leur réglage d'opt-in** : celui-ci ne gouverne que la comparaison entre joueurs du site, pas le contenu d'un log téléversé.
+- [ ] AC7 — **Tous les joueurs présents dans le combat sont affichés nommés, qu'ils soient inscrits sur le site ou non** : aucun réglage d'un joueur ne masque son nom dans le contenu d'un log téléversé (règle reprise par s15 AC5 pour l'opt-in).
 
 ### Dependencies
 s02-upload-log-list-fights, s03-choose-my-character
@@ -179,11 +180,11 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — La page d'un combat liste les joueurs avec leurs soins utiles, leur HPS et leur surplus de soin, triés par soins utiles décroissants.
 - [ ] AC2 — Le surplus de soin est exclu des soins utiles et affiché séparément.
-- [ ] AC3 — Un soin absorbé par un bouclier est attribué au joueur qui a posé le bouclier.
+- [ ] AC3 — Les dégâts absorbés par un bouclier sont comptés comme soins du joueur qui a posé le bouclier.
 - [ ] AC4 — Les soins d'un familier ou d'une invocation sont comptés dans ceux de son propriétaire.
 - [ ] AC5 — Sur un extrait de log de référence, les soins utiles de chaque joueur correspondent à ceux de Warcraft Logs pour le même combat, à la tolérance fixée en recherche.
 - [ ] AC6 — Un combat sans aucun événement de soin affiche une liste vide explicite, pas une erreur.
-- [ ] AC7 — Tous les soigneurs présents dans le combat sont affichés nommés, selon la même règle qu'en s04 AC7 : l'opt-in ne gouverne pas le contenu d'un log téléversé.
+- [ ] AC7 — Tous les joueurs présents dans le combat sont affichés nommés, selon la même règle qu'en s04 AC7.
 
 ### Dependencies
 s04-fight-damage-by-player
@@ -257,7 +258,7 @@ Source: docs/prd.md
 - [ ] AC1 — La page d'un combat affiche un graphique du DPS dans le temps pour mon personnage.
 - [ ] AC2 — Le même graphique montre le HPS quand mon personnage est un soigneur.
 - [ ] AC3 — L'axe du temps couvre la durée du combat utilisée pour les totaux, et les deux concordent.
-- [ ] AC4 — Le graphique reste lisible sur un combat court comme sur un combat long : l'intervalle d'échantillonnage s'adapte et est indiqué.
+- [ ] AC4 — Sur un combat court comme sur un combat long, l'intervalle d'échantillonnage s'adapte à la durée du combat et sa valeur est indiquée sur le graphique.
 - [ ] AC5 — Un combat trop court pour produire plus d'un point affiche un message plutôt qu'un graphique vide.
 
 ### Dependencies
@@ -335,7 +336,7 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — Un compte administrateur accède à une page d'édition de la doctrine et y enregistre un texte de consignes d'analyse.
 - [ ] AC2 — Un compte joueur qui tente d'ouvrir cette page est refusé, et l'appel direct de l'enregistrement est refusé aussi.
-- [ ] AC3 — Enregistrer une nouvelle version conserve la précédente et indique laquelle est active.
+- [ ] AC3 — Enregistrer une nouvelle version **la rend active immédiatement**, conserve les précédentes et indique laquelle est active.
 - [ ] AC4 — Une doctrine vide, ou dépassant la taille maximale **fixée en recherche**, est refusée avec un message clair.
 - [ ] AC5 — La page indique la date et l'auteur de la version active.
 
@@ -360,7 +361,7 @@ Source: docs/prd.md
 
 ### Acceptance criteria
 - [ ] AC1 — Un assistant branché peut lire la doctrine de coaching active, en plus du résumé d'un combat.
-- [ ] AC2 — La doctrine servie est la version active au moment de l'appel : publier une nouvelle version change ce que l'assistant reçoit ensuite, sans redéploiement.
+- [ ] AC2 — La doctrine servie est la version active au moment de l'appel : enregistrer une nouvelle version (s12 AC3) change ce que l'assistant reçoit ensuite, sans redéploiement.
 - [ ] AC3 — Un assistant non connecté à un compte ne peut pas lire la doctrine.
 - [ ] AC4 — Aucune doctrine active enregistrée : l'appel renvoie une réponse explicite « aucune doctrine disponible », et la lecture du résumé d'un combat continue de fonctionner.
 - [ ] AC5 — La doctrine est servie comme un contenu de consignes, jamais mélangée aux chiffres du résumé d'un combat.
@@ -416,7 +417,7 @@ Source: docs/prd.md
 - [ ] AC5 — Un joueur qui n'a pas activé le réglage n'apparaît dans **aucune comparaison entre joueurs du site**, sous aucune forme, et ses combats ne peuvent être ni recherchés ni consultés par un autre joueur. Sa présence nominative dans le log qu'un autre joueur a téléversé n'est pas une comparaison : elle reste affichée (s04 AC7).
 - [ ] AC6 — Retirer mon accord me fait disparaître des comparaisons des autres dès l'appel suivant.
 - [ ] AC7 — Aucun joueur comparable : un message explicite, pas un écran vide.
-- [ ] AC8 — La comparaison ne révèle que le chiffre clé et le personnage, jamais l'e-mail du joueur comparé.
+- [ ] AC8 — La comparaison ne révèle du joueur comparé que son chiffre clé, le nom de son personnage, sa classe et sa spécialisation, jamais son e-mail.
 - [ ] AC9 — **Les tanks ne sont pas pris en charge pour le moment** : sur un combat joué avec un tank, la comparaison n'est pas proposée et un message dit que les tanks ne sont pas encore pris en charge. Un tank n'est jamais comparé sur un autre chiffre (DPS, par exemple).
 
 ### Dependencies
@@ -440,10 +441,10 @@ Source: docs/prd.md
 
 ### Acceptance criteria
 - [ ] AC1 — Un compte soumis à la limite peut faire 3 coachings par semaine ; le 4ᵉ est refusé avec un message qui dit quand le compteur se réinitialise.
-- [ ] AC2 — Lister ses combats n'est pas décompté : seule la lecture du résumé d'un combat par l'assistant l'est.
+- [ ] AC2 — Lister ses combats n'est pas décompté : seule la lecture du résumé d'un combat par l'assistant l'est, **une seule fois par combat et par semaine**. Relire le résumé d'un combat déjà décompté cette semaine ne décompte rien de plus.
 - [ ] AC3 — Le site affiche à un compte soumis à la limite combien de coachings lui restent cette semaine.
 - [ ] AC4 — Le compteur se réinitialise **le lundi à 00:00 UTC**, et cette règle est affichée au joueur.
-- [ ] AC5 — Un appel refusé pour dépassement ne consomme rien et ne crée aucun conseil.
+- [ ] AC5 — Un appel refusé pour dépassement ne consomme rien et ne renvoie pas le résumé.
 - [ ] AC6 — Deux appels simultanés sur le dernier coaching disponible n'en laissent passer qu'un.
 
 ### Dependencies
@@ -583,20 +584,24 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — Une page de mon compte propose la suppression, avec une confirmation explicite avant d'agir.
 - [ ] AC2 — Après suppression, la connexion avec mes anciens identifiants est refusée.
-- [ ] AC3 — La suppression efface **mon compte lui-même, dont mon e-mail et mes identifiants**, ainsi que mes logs, mes combats, mes conseils, mes personnages, mon accès Warcraft Logs, mon réglage d'opt-in, mon compteur de coachings et les données d'abonnement gardées par le site. Une désactivation ne suffit pas : après suppression, plus aucune donnée rattachée à mon compte ne reste chez le site.
+- [ ] AC3 — La suppression efface **mon compte lui-même, dont mon e-mail et mes identifiants**, ainsi que mes logs, mes combats, mes conseils, mes personnages, mon accès Warcraft Logs, mon réglage d'opt-in, mon compteur de coachings et les données d'abonnement gardées par le site. Une désactivation ne suffit pas : après suppression, plus aucune donnée rattachée à mon compte ne reste chez le site, sauf l'exception d'AC9.
 - [ ] AC4 — Après suppression, je n'apparais plus dans aucune comparaison d'un autre joueur.
 - [ ] AC5 — Un abonnement actif est résilié par la suppression, et le prestataire de paiement n'est plus sollicité ensuite.
 - [ ] AC6 — Les appels de mon assistant IA sont refusés après la suppression.
 - [ ] AC7 — Annuler à la confirmation ne supprime rien.
+- [ ] AC8 — **Le dernier administrateur ne peut pas supprimer son compte** : la suppression est refusée avec un message qui le dit. Un administrateur qui n'est pas le dernier peut supprimer le sien.
+- [ ] AC9 — Les versions de doctrine écrites par un administrateur supprimé sont conservées, avec un auteur affiché « administrateur supprimé » : aucune donnée personnelle de l'auteur n'y reste.
 
 ### Dependencies
-s01-sign-up-sign-in, s02-upload-log-list-fights, s11-connect-ai-assistant, s14-ai-advice-on-fight, s15-compare-with-opt-in, s17-subscribe, s19-my-warcraftlogs-access
+s01-sign-up-sign-in, s02-upload-log-list-fights, s03-choose-my-character, s11-connect-ai-assistant, s12-admin-write-doctrine, s14-ai-advice-on-fight, s15-compare-with-opt-in, s16-ai-coaching-weekly-limit, s17-subscribe, s18-manage-subscription, s19-my-warcraftlogs-access
 
 ### Agentic notes
-- **Risque (4)** : paiement. L'effacement traverse sept stories, résilie l'abonnement chez le prestataire de paiement (AC5) et coupe l'accès MCP (AC6).
+- **Risque (4)** : paiement. L'effacement traverse toutes les stories qui créent de la donnée, résilie l'abonnement chez le prestataire de paiement (AC5) et coupe l'accès MCP (AC6).
 - Placée après toutes les stories qui créent de la donnée : **une suppression incomplète est un manquement RGPD**, et AC3 doit couvrir tout ce qui existe à ce moment-là.
 - Toute story ajoutée plus tard qui stocke une donnée personnelle doit compléter AC3. À rappeler à sa revue.
 - AC5 évite le pire des cas : un compte supprimé qui continue d'être débité.
+- Effacer « mes personnages » ne touche pas aux logs envoyés par d'autres joueurs où mon personnage apparaît nommé : ces logs leur appartiennent (règle du PRD, voir s04 AC7).
+- AC8 et AC9 sont des décisions du porteur : même logique que s22 AC5 (ne jamais perdre tout accès administrateur).
 
 ---
 
@@ -606,22 +611,25 @@ Source: docs/prd.md
 **As a** administrateur **I want** voir les comptes et désactiver un compte abusif **so that** je protège le site.
 
 ### Complexity
-3
+4
 
 ### Acceptance criteria
 - [ ] AC1 — Un administrateur voit la liste des comptes avec leur date de création et leur état (actif, désactivé, abonné ou non).
-- [ ] AC2 — Il désactive un compte ; ce compte ne peut plus se connecter et ses appels d'assistant sont refusés.
+- [ ] AC2 — Il désactive un compte ; ce compte ne peut plus se connecter, ses appels d'assistant sont refusés et il n'apparaît plus dans les comparaisons entre joueurs (s15).
 - [ ] AC3 — Il réactive un compte désactivé, qui peut se reconnecter.
 - [ ] AC4 — Un compte joueur ne peut ni ouvrir cette page ni appeler la désactivation.
 - [ ] AC5 — Un administrateur ne peut pas se désactiver lui-même.
+- [ ] AC6 — **Désactiver un compte abonné résilie son abonnement chez le prestataire de paiement** : il n'est plus débité ensuite. Réactiver le compte ne réabonne pas.
+- [ ] AC7 — À la demande du titulaire d'un compte désactivé, un administrateur peut supprimer ce compte, avec le même effacement que s21 (AC3, AC5).
 
 ### Dependencies
-s11-connect-ai-assistant, s12-admin-write-doctrine, s17-subscribe
+s11-connect-ai-assistant, s12-admin-write-doctrine, s15-compare-with-opt-in, s17-subscribe, s18-manage-subscription, s21-delete-my-account
 
 ### Agentic notes
-- **Notée 3 et non 4** : le signal « rôles » est porté par s12 ; ici il est réutilisé. La note vient des états à gérer : désactivation qui coupe aussi l'assistant (AC2), interdiction de se désactiver soi-même (AC5).
+- **Risque (4)** : paiement. Désactiver un abonné résilie son abonnement chez le prestataire (AC6), décision du porteur. Le rôle admin, lui, est porté par s12 et seulement réutilisé ici.
+- AC7 garde au titulaire d'un compte désactivé son droit RGPD à l'effacement, qu'il ne peut plus exercer lui-même puisqu'il ne peut plus se connecter.
 - Le rôle administrateur et sa frontière d'autorisation existent déjà grâce à s12 : les réutiliser, ne pas en créer une seconde.
-- Désactiver n'est pas supprimer : la suppression reste le droit du joueur (s21).
+- Désactiver n'est pas supprimer : la suppression reste le droit du joueur (s21), exercé par l'admin à sa demande s'il est désactivé (AC7).
 - AC5 évite de perdre tout accès administrateur par une fausse manœuvre.
 
 ---
@@ -635,11 +643,11 @@ Source: docs/prd.md
 3
 
 ### Acceptance criteria
-- [ ] AC1 — Un administrateur voit la liste des logs envoyés sur le site, avec pour chacun son propriétaire, sa date d'envoi et le boss concerné.
+- [ ] AC1 — Un administrateur voit la liste des logs envoyés sur le site, avec pour chacun son propriétaire, sa date d'envoi et les boss concernés.
 - [ ] AC2 — Il peut restreindre cette liste à un joueur ou à un boss donné, pour retrouver un log précis.
-- [ ] AC3 — Il retire un log ; celui-ci n'apparaît plus ni chez son propriétaire, ni dans les comparaisons.
+- [ ] AC3 — Il retire un log ; celui-ci n'apparaît plus ni chez son propriétaire, ni dans les comparaisons, ni dans les outils de l'assistant IA (s11).
 - [ ] AC4 — Les combats, chiffres et conseils rattachés à ce log sont retirés avec lui.
-- [ ] AC5 — La progression du joueur sur le boss concerné se recalcule sans l'essai retiré.
+- [ ] AC5 — La progression du joueur sur chaque boss concerné se recalcule sans les essais retirés.
 - [ ] AC6 — Le retrait demande une confirmation explicite.
 - [ ] AC7 — Un compte joueur ne peut ni ouvrir cette liste ni appeler le retrait administrateur, quel que soit le log visé.
 
@@ -678,7 +686,7 @@ Source: docs/prd.md
 - [ ] AC12 — **Les tanks ne sont pas pris en charge pour le moment** : sur un combat joué avec un tank, le partage n'est pas proposé, un message dit que les tanks ne sont pas encore pris en charge, et rien n'est publié.
 
 ### Dependencies
-s10-boss-progress-history, s14-ai-advice-on-fight
+s10-boss-progress-history, s14-ai-advice-on-fight, s21-delete-my-account
 
 ### Agentic notes
 - **Risque (4)** : intégration externe. Le serveur appelle Discord avec une adresse fournie par l'utilisateur (AC1) et publie un texte non fiable venu de l'IA (AC6, AC7).
