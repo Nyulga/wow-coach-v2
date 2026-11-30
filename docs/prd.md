@@ -1,4 +1,5 @@
 # PRD — Wow Coach V2
+Source: docs/brief.md
 
 ## Idea validation
 ### Problem
