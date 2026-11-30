@@ -1,0 +1,662 @@
+# User Stories — Wow Coach V2
+
+> One story = one shippable slice, written to be executed by an agent.
+> Id format: `s<number>-<short-slug>` — reused in every pipeline file and in the branch name.
+
+Les stories sont numérotées dans leur ordre de dépendance : aucune ne suppose un travail non
+encore fait.
+
+La mesure du signal de l'hypothèse (10 joueurs hors tank, 70 %, +5 %, 30 jours) se fait **hors
+produit**, par une requête directe sur les données : aucune story ne l'affiche.
+
+## Définitions valables pour toutes les stories
+
+- **Chiffre clé** : le DPS pour un DPS, le HPS pour un soigneur. Les tanks n'en ont pas.
+- **Même difficulté** : pour un raid, le même mode (Normal, Héroïque, Mythique). Pour un donjon
+  Mythique+, **le même niveau de clé**. Comparer un +8 à un +12 n'est pas comparer la même chose.
+- **Un coaching** : un appel de l'assistant IA qui lit le résumé d'un combat. Lister ses combats
+  n'en est pas un.
+
+## Pièges communs à toutes les stories qui lisent un log
+
+- **Dépôt public** : un vrai combat log contient les noms de vrais personnages. Ne jamais committer
+  un log réel ; les tests utilisent de courts extraits avec des noms fictifs.
+- Le format du combat log change avec les patchs du jeu (ligne `COMBAT_LOG_VERSION` en tête de
+  fichier) : la version supportée est à fixer en recherche, à partir des logs d'exemple du porteur.
+- Les fichiers réels pèsent de quelques centaines de Mo à **plus d'1 Go**. Où se fait la lecture
+  (navigateur ou serveur) est une **décision d'architecture** sous contrainte de budget très serré :
+  aucune story ne la tranche seule.
+- Référence : Warcraft Logs sert de comparaison pour valider la justesse des chiffres sur un même log.
+
+---
+
+## Story s01-sign-up-sign-in — Créer un compte et se connecter
+Source: docs/prd.md
+
+**As a** visiteur **I want** créer un compte et me connecter **so that** mes logs et mes conseils me soient rattachés.
+
+### Complexity
+2
+
+### Acceptance criteria
+- [ ] AC1 — Une inscription avec un e-mail valide et un mot de passe conforme crée le compte et me connecte.
+- [ ] AC2 — Une inscription avec un e-mail déjà utilisé est refusée avec un message clair et ne crée pas de second compte.
+- [ ] AC3 — Une inscription avec un e-mail mal formé ou un mot de passe non conforme affiche l'erreur sur le champ fautif et ne crée rien.
+- [ ] AC4 — Une connexion avec les bons identifiants ouvre la session ; avec un mauvais mot de passe, elle est refusée sans dire lequel des deux champs est faux.
+- [ ] AC5 — Une page réservée aux comptes connectés redirige un visiteur non connecté vers la connexion.
+- [ ] AC6 — La déconnexion ferme la session : la page réservée redevient inaccessible.
+
+### Dependencies
+—
+
+### Agentic notes
+- Première story du produit : elle pose la session et la notion de « joueur connecté » dont toutes les suivantes dépendent.
+- Le mot de passe n'est jamais stocké en clair ni renvoyé par une réponse.
+- RGPD : l'e-mail est une donnée personnelle. Pas d'e-mail dans les journaux d'erreur.
+
+---
+
+## Story s02-upload-log-list-fights — Envoyer un combat log et voir ses combats de boss
+Source: docs/prd.md
+
+**As a** joueur **I want** envoyer mon fichier de combat log officiel **so that** je voie les combats de boss qu'il contient et puisse en choisir un.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Envoyer un combat log valide l'enregistre et affiche la liste des combats de boss qu'il contient, avec pour chacun le nom du boss, la difficulté, le résultat (réussi ou non) et la durée.
+- [ ] AC2 — Un fichier qui n'est pas un combat log WoW est refusé avec un message clair, et rien n'est enregistré.
+- [ ] AC3 — La liste ne montre que les combats de boss : les combats contre des créatures ordinaires n'y figurent pas.
+- [ ] AC4 — Mes logs envoyés apparaissent dans une liste à moi, avec leur date d'envoi.
+- [ ] AC5 — Un log envoyé par un autre joueur n'apparaît pas dans ma liste, et son ouverture directe renvoie « introuvable ».
+- [ ] AC6 — Pendant un envoi long, l'interface indique que le traitement est en cours plutôt que de paraître figée.
+- [ ] AC7 — Un log de taille représentative (généré, noms fictifs) est traité jusqu'à la liste des combats sans échec ni dépassement de la limite retenue à l'architecture.
+
+### Dependencies
+s01-sign-up-sign-in
+
+### Agentic notes
+- **Risque (4)** : c'est la story qui porte le point dur du produit — taille des fichiers et budget. La fonction correspondante est notée 5 au PRD ; elle est découpée ici en « envoyer et lister les combats » (s02) puis « lire les chiffres d'un combat » (s04 et s06).
+- AC7 utilise un gros log **généré** avec des noms fictifs. Une vérification manuelle complémentaire avec un vrai log du porteur, jamais committé, est conseillée.
+- Le cloisonnement d'AC5 est une règle métier, pas un réglage : elle se teste.
+- Référence : la page « rapport » de Warcraft Logs liste de la même façon les combats d'un log.
+
+---
+
+## Story s03-choose-my-character — Indiquer quel personnage est le mien
+Source: docs/prd.md
+
+**As a** joueur **I want** indiquer quel personnage du log est le mien **so that** mon historique, mes conseils et mes comparaisons portent sur moi.
+
+### Complexity
+2
+
+### Acceptance criteria
+- [ ] AC1 — Sur un log envoyé, je choisis mon personnage parmi ceux qu'il contient ; le choix est enregistré sur mon compte.
+- [ ] AC2 — Un personnage déjà choisi est proposé par défaut sur les logs suivants où il apparaît.
+- [ ] AC3 — Le personnage retenu porte sa classe et sa spécialisation, lues dans le log.
+- [ ] AC4 — Je peux changer mon personnage ; les écrans qui s'appuient dessus reflètent le nouveau choix.
+- [ ] AC5 — Un log où mon personnage n'apparaît pas me le dit clairement plutôt que d'afficher un écran vide.
+
+### Dependencies
+s02-upload-log-list-fights
+
+### Agentic notes
+- La spécialisation conditionne la comparaison aux meilleurs (s20) : si le log ne permet pas de la déduire de façon fiable, le dire plutôt que de deviner.
+- Un même joueur peut avoir plusieurs personnages. Le modèle ne doit pas supposer un seul.
+
+---
+
+## Story s04-fight-damage-by-player — Voir les dégâts de chaque joueur sur un combat
+Source: docs/prd.md
+
+**As a** joueur **I want** voir les dégâts et le DPS de chaque joueur sur un combat **so that** je sache où je me situe.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — La page d'un combat liste les joueurs présents avec leurs dégâts totaux et leur DPS, triés par dégâts décroissants.
+- [ ] AC2 — Les dégâts d'un familier, d'une invocation ou d'un totem sont comptés dans ceux de son propriétaire, pas comme un acteur séparé.
+- [ ] AC3 — Le DPS est calculé sur la durée du combat retenue, et cette durée est affichée.
+- [ ] AC4 — Sur un extrait de log de référence, les dégâts totaux de chaque joueur correspondent à ceux de Warcraft Logs pour le même combat, à la tolérance fixée en recherche.
+- [ ] AC5 — Mon personnage est mis en évidence dans la liste.
+- [ ] AC6 — Un combat sans aucun événement de dégât affiche une liste vide explicite, pas une erreur.
+- [ ] AC7 — **Tous les joueurs présents dans le combat sont affichés nommés, qu'ils soient inscrits sur le site ou non, et quel que soit leur réglage d'opt-in** : celui-ci ne gouverne que la comparaison entre joueurs du site, pas le contenu d'un log téléversé.
+
+### Dependencies
+s02-upload-log-list-fights, s03-choose-my-character
+
+### Agentic notes
+- **Risque (4)** : justesse des chiffres. C'est la story qui établit la confiance dans tout le produit ; un écart avec Warcraft Logs ruine la valeur du coaching.
+- Rattachement des familiers via `SPELL_SUMMON` et le propriétaire indiqué dans les champs du « combat log avancé ».
+- La tolérance d'AC4 est fixée **en recherche**, pas inventée au plan.
+
+---
+
+## Story s05-patch-compatibility — Savoir avec quel patch les chiffres sont justes
+Source: docs/prd.md
+
+**As a** joueur **I want** savoir avec quel patch du jeu les chiffres du site sont compatibles, et qu'un log non pris en charge soit refusé **so that** je puisse faire confiance aux chiffres affichés.
+
+### Complexity
+2
+
+### Acceptance criteria
+- [ ] AC1 — Le site affiche, à un endroit visible depuis l'envoi d'un log, la version du format de combat log qu'il prend en charge.
+- [ ] AC2 — Un log dont la version de format n'est pas prise en charge est refusé avec un message qui dit laquelle il apporte et laquelle est attendue ; aucun chiffre n'est affiché.
+- [ ] AC3 — Un log dont l'en-tête ne porte aucune version lisible est refusé de la même façon.
+- [ ] AC4 — Un log dont la version est prise en charge suit le parcours normal, sans avertissement.
+
+### Dependencies
+s02-upload-log-list-fights, s04-fight-damage-by-player
+
+### Agentic notes
+- Placée juste après s04 à dessein : entre ces deux mises en production, des chiffres s'affichent sans contrôle de version. L'écart doit rester court.
+- Refuser vaut mieux qu'analyser de travers : c'est une contrainte du PRD, pas un choix d'implémentation.
+- La version prise en charge est une donnée de configuration, pas une constante enfouie : elle change à chaque patch.
+
+---
+
+## Story s06-fight-healing-by-player — Voir les soins de chaque joueur sur un combat
+Source: docs/prd.md
+
+**As a** joueur **I want** voir les soins, le HPS et le surplus de soin de chaque joueur **so that** je juge l'efficacité des soigneurs.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — La page d'un combat liste les joueurs avec leurs soins utiles, leur HPS et leur surplus de soin, triés par soins utiles décroissants.
+- [ ] AC2 — Le surplus de soin est exclu des soins utiles et affiché séparément.
+- [ ] AC3 — Un soin absorbé par un bouclier est attribué au joueur qui a posé le bouclier.
+- [ ] AC4 — Les soins d'un familier ou d'une invocation sont comptés dans ceux de son propriétaire.
+- [ ] AC5 — Sur un extrait de log de référence, les soins utiles de chaque joueur correspondent à ceux de Warcraft Logs pour le même combat, à la tolérance fixée en recherche.
+- [ ] AC6 — Un combat sans aucun événement de soin affiche une liste vide explicite, pas une erreur.
+- [ ] AC7 — Tous les soigneurs présents dans le combat sont affichés nommés, selon la même règle qu'en s04 AC7 : l'opt-in ne gouverne pas le contenu d'un log téléversé.
+
+### Dependencies
+s04-fight-damage-by-player
+
+### Agentic notes
+- **Risque (4)** : justesse des chiffres, et les soins sont plus piégeux que les dégâts. Absorptions (`SPELL_ABSORBED`) attribuées au poseur du bouclier ; surplus présent dans `SPELL_HEAL` et `SPELL_PERIODIC_HEAL`.
+- Réutiliser la mécanique de rattachement des familiers posée par s04 plutôt que la réécrire.
+
+---
+
+## Story s07-player-spell-breakdown — Voir le détail des sorts d'un joueur
+Source: docs/prd.md
+
+**As a** joueur **I want** ouvrir un joueur sur un combat et voir ses sorts un par un **so that** je comprenne d'où viennent ses dégâts ou ses soins.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — Ouvrir un joueur depuis la liste affiche ses sorts avec, pour chacun, le nombre d'utilisations et le total de dégâts ou de soins.
+- [ ] AC2 — La somme des sorts d'un joueur égale son total affiché dans la liste du combat.
+- [ ] AC3 — Les coups critiques sont distingués des coups normaux.
+- [ ] AC4 — Un sort venant d'un familier du joueur apparaît dans son détail, identifié comme tel.
+- [ ] AC5 — Un joueur sans aucun sort sur ce combat affiche un détail vide explicite.
+
+### Dependencies
+s04-fight-damage-by-player, s06-fight-healing-by-player
+
+### Agentic notes
+- AC2 est le garde-fou : si le détail ne se raccorde pas au total, c'est le total ou le détail qui est faux.
+- Référence : la vue « par sort » d'un joueur dans Warcraft Logs.
+
+---
+
+## Story s08-fight-buffs-debuffs — Voir les buffs et debuffs d'un joueur
+Source: docs/prd.md
+
+**As a** joueur **I want** voir les buffs reçus et les debuffs posés par un joueur avec leur temps de présence **so that** je repère un buff mal entretenu.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — Le détail d'un joueur liste les buffs qu'il a reçus pendant le combat, avec leur durée totale de présence et le pourcentage du combat couvert.
+- [ ] AC2 — Il liste séparément les debuffs qu'il a posés, avec la même mesure.
+- [ ] AC3 — Un buff appliqué plusieurs fois compte la somme de ses périodes, sans compter deux fois un recouvrement.
+- [ ] AC4 — Un buff encore actif à la fin du combat est compté jusqu'à la fin du combat.
+- [ ] AC5 — Un buff appliqué avant le début du combat est compté depuis le début du combat.
+- [ ] AC6 — Un joueur sans aucun buff ni debuff affiche une section vide explicite.
+
+### Dependencies
+s07-player-spell-breakdown
+
+### Agentic notes
+- AC3, AC4 et AC5 sont les trois cas qui faussent systématiquement un calcul de présence : recouvrement, fin de combat, application antérieure.
+- Les événements concernés sont `SPELL_AURA_APPLIED`, `SPELL_AURA_REMOVED` et leurs variantes de rafraîchissement.
+
+---
+
+## Story s09-fight-timeline-chart — Voir le DPS et le HPS au fil du combat
+Source: docs/prd.md
+
+**As a** joueur **I want** un graphique de DPS et de HPS au fil du combat **so that** je voie les moments où je baisse.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — La page d'un combat affiche un graphique du DPS dans le temps pour mon personnage.
+- [ ] AC2 — Le même graphique montre le HPS quand mon personnage est un soigneur.
+- [ ] AC3 — L'axe du temps couvre la durée du combat utilisée pour les totaux, et les deux concordent.
+- [ ] AC4 — Le graphique reste lisible sur un combat court comme sur un combat long : l'intervalle d'échantillonnage s'adapte et est indiqué.
+- [ ] AC5 — Un combat trop court pour produire plus d'un point affiche un message plutôt qu'un graphique vide.
+
+### Dependencies
+s04-fight-damage-by-player, s06-fight-healing-by-player
+
+### Agentic notes
+- Le graphique est aussi lu par l'assistant IA (s11) : les séries doivent être disponibles comme données, pas seulement dessinées.
+- AC3 évite le défaut classique : un graphique qui ne raconte pas la même histoire que les totaux.
+
+---
+
+## Story s10-boss-progress-history — Suivre ma progression sur un boss
+Source: docs/prd.md
+
+**As a** joueur **I want** voir mes essais successifs sur un même boss **so that** je sache si je progresse.
+
+### Complexity
+2
+
+### Acceptance criteria
+- [ ] AC1 — Une page liste mes essais sur un boss donné à une difficulté donnée, du plus ancien au plus récent, avec la date et mon chiffre clé.
+- [ ] AC2 — L'écart entre deux essais consécutifs est affiché **en pourcentage** de mon chiffre clé.
+- [ ] AC3 — Un seul essai sur ce boss affiche l'essai sans écart, avec une mention explicite plutôt qu'un écart de 0 %.
+- [ ] AC4 — Deux essais de difficultés différentes ne sont jamais comparés entre eux : chaque difficulté a sa propre progression.
+- [ ] AC5 — Un personnage tank affiche ses essais sans chiffre clé ni écart, avec la raison indiquée.
+- [ ] AC6 — Les essais d'un autre joueur n'apparaissent pas dans ma progression.
+
+### Dependencies
+s03-choose-my-character, s04-fight-damage-by-player, s06-fight-healing-by-player
+
+### Agentic notes
+- C'est la story qui rend l'hypothèse du PRD mesurable : sans elle, aucune progression n'est observable.
+- AC4 s'appuie sur la définition de « même difficulté » en tête de ce document — niveau de clé compris pour un Mythique+.
+
+---
+
+## Story s11-connect-ai-assistant — Brancher mon assistant IA sur le site
+Source: docs/prd.md
+
+**As a** joueur qui utilise un assistant IA **I want** brancher mon assistant sur le site **so that** il lise le résumé de mes combats.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Une page « Brancher mon assistant IA » donne l'adresse du serveur MCP et les étapes pour l'assistant retenu à l'architecture.
+- [ ] AC2 — Un assistant qui se branche doit passer par la connexion à mon compte ; sans elle, aucun outil ne renvoie de données.
+- [ ] AC3 — L'outil « lister mes combats » ne renvoie que mes combats (boss, difficulté, résultat, date).
+- [ ] AC4 — L'outil « lire le résumé d'un combat » renvoie le résumé chiffré de mon personnage : dégâts ou soins, détail des sorts, buffs et debuffs, DPS ou HPS dans le temps.
+- [ ] AC5 — Demander le résumé d'un combat d'un autre joueur renvoie « introuvable ».
+- [ ] AC6 — Le résumé ne contient jamais les événements bruts du log.
+- [ ] AC7 — Depuis le site, je peux couper l'accès de mon assistant ; ensuite, ses appels sont refusés.
+
+### Dependencies
+s03-choose-my-character, s07-player-spell-breakdown, s08-fight-buffs-debuffs, s09-fight-timeline-chart
+
+### Agentic notes
+- **Risque (4)** : sécurité et compatibilité. Connexion par compte d'un serveur MCP distant, cloisonnement strict des données entre joueurs, et **prise en charge réelle par les assistants visés à vérifier en recherche** — ne pas la supposer.
+- L'assistant ciblé par AC1 est nommé à `/ztp-architect`, avant le plan de cette story.
+- Le site ne paie aucune IA : il expose des outils, il ne raisonne pas.
+- Le résumé doit rester court : il est lu par une IA dont la mémoire de travail est limitée.
+
+---
+
+## Story s12-admin-write-doctrine — Rédiger la doctrine de coaching (admin)
+Source: docs/prd.md
+
+**As a** administrateur **I want** rédiger et mettre à jour la doctrine de coaching **so that** les conseils des assistants suivent notre méthode.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — Un compte administrateur accède à une page d'édition de la doctrine et y enregistre un texte de consignes d'analyse.
+- [ ] AC2 — Un compte joueur qui tente d'ouvrir cette page est refusé, et l'appel direct de l'enregistrement est refusé aussi.
+- [ ] AC3 — Enregistrer une nouvelle version conserve la précédente et indique laquelle est active.
+- [ ] AC4 — Une doctrine vide ou trop longue pour être servie à un assistant est refusée avec un message clair.
+- [ ] AC5 — La page indique la date et l'auteur de la version active.
+
+### Dependencies
+s01-sign-up-sign-in
+
+### Agentic notes
+- **C'est la story qui introduit le rôle administrateur et la première frontière d'autorisation du produit.** AC2 n'est pas un détail : c'est la règle métier que toutes les stories admin suivantes réutiliseront.
+- Le PRD exclut explicitement l'édition de la doctrine par un joueur.
+- Comment le premier compte administrateur est désigné est une **décision d'architecture**, pas un choix de cette story.
+- La doctrine est le cœur de la propriété intellectuelle du produit : elle se modifie sans redéploiement.
+
+---
+
+## Story s13-serve-doctrine-to-assistant — Servir la doctrine à l'assistant du joueur
+Source: docs/prd.md
+
+**As a** joueur **I want** que mon assistant reçoive les consignes d'analyse du site **so that** ses conseils suivent une méthode plutôt que son intuition.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — Un assistant branché peut lire la doctrine de coaching active, en plus du résumé d'un combat.
+- [ ] AC2 — La doctrine servie est la version active au moment de l'appel : publier une nouvelle version change ce que l'assistant reçoit ensuite, sans redéploiement.
+- [ ] AC3 — Un assistant non connecté à un compte ne peut pas lire la doctrine.
+- [ ] AC4 — Aucune doctrine active enregistrée : l'appel renvoie une réponse explicite « aucune doctrine disponible », et la lecture du résumé d'un combat continue de fonctionner.
+- [ ] AC5 — La doctrine est servie comme un contenu de consignes, jamais mélangée aux chiffres du résumé d'un combat.
+
+### Dependencies
+s11-connect-ai-assistant, s12-admin-write-doctrine
+
+### Agentic notes
+- AC4 est la garantie que la doctrine est un **plus** et non un point de rupture : le produit sans elle vaut encore le résumé brut.
+- La forme exacte sous laquelle la doctrine est servie (outil dédié ou autre primitive du protocole) est à **vérifier en recherche** : la prise en charge diffère d'un assistant à l'autre. Le repli sûr est un outil ordinaire, lu par tous les clients.
+- AC5 protège contre le mélange consignes / données, qui fait raisonner l'IA de travers.
+
+---
+
+## Story s14-ai-advice-on-fight — Recevoir et garder les conseils de mon assistant
+Source: docs/prd.md
+
+**As a** joueur **I want** que mon assistant enregistre ses conseils sur le site **so that** je les retrouve sur le combat et dans ma progression.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — L'outil « enregistrer un conseil » attache un texte au combat indiqué, à mon nom.
+- [ ] AC2 — La page du combat affiche les conseils reçus, avec leur date.
+- [ ] AC3 — Enregistrer un conseil sur le combat d'un autre joueur est refusé.
+- [ ] AC4 — Un conseil contenant du code ou du balisage s'affiche comme du texte, sans être exécuté.
+- [ ] AC5 — Dans ma progression (s10), les essais qui ont reçu un conseil sont signalés.
+- [ ] AC6 — Un conseil vide ou dépassant la taille retenue est refusé avec une réponse explicite.
+
+### Dependencies
+s10-boss-progress-history, s11-connect-ai-assistant
+
+### Agentic notes
+- Le texte vient d'une IA externe : **le traiter comme une donnée non fiable**. AC4 est la story qui le prouve.
+- AC5 est ce qui rend le signal de l'hypothèse mesurable : sans le marquage, impossible de dire quels essais ont été conseillés.
+
+---
+
+## Story s15-compare-with-opt-in — Me comparer aux autres joueurs qui l'acceptent
+Source: docs/prd.md
+
+**As a** joueur **I want** comparer mon chiffre clé à celui d'autres joueurs du site sur le même boss **so that** je sache où j'en suis.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — Un réglage de mon compte, désactivé par défaut, autorise la comparaison de mes combats par d'autres joueurs.
+- [ ] AC2 — Sur un boss et une difficulté donnés, la comparaison montre mon chiffre clé face à ceux des joueurs ayant activé le réglage, à classe et spécialisation égales.
+- [ ] AC3 — Quand un joueur comparable a plusieurs combats sur ce boss et cette difficulté, **son meilleur chiffre clé** est retenu, et l'écran le dit.
+- [ ] AC4 — Un joueur qui n'a pas activé le réglage n'apparaît dans **aucune comparaison entre joueurs du site**, sous aucune forme, et ses combats ne peuvent être ni recherchés ni consultés par un autre joueur. Sa présence nominative dans le log qu'un autre joueur a téléversé n'est pas une comparaison : elle reste affichée (s04 AC7).
+- [ ] AC5 — Retirer mon accord me fait disparaître des comparaisons des autres dès l'appel suivant.
+- [ ] AC6 — Aucun joueur comparable : un message explicite, pas un écran vide.
+- [ ] AC7 — La comparaison ne révèle que le chiffre clé et le personnage, jamais l'e-mail du joueur comparé.
+
+### Dependencies
+s10-boss-progress-history
+
+### Agentic notes
+- AC1 et AC4 traduisent une contrainte RGPD du PRD : l'opt-in est **désactivé par défaut** et retirable. Ce n'est pas un réglage de confort.
+- AC3 lève une ambiguïté qui, non tranchée, rend la comparaison non reproductible.
+- Au lancement, il n'y aura personne à qui se comparer : AC6 n'est pas un cas limite, c'est l'état normal des premières semaines.
+
+---
+
+## Story s16-ai-coaching-weekly-limit — Limiter le coaching gratuit à 3 par semaine
+Source: docs/prd.md
+
+**As a** porteur du produit **I want** limiter le coaching des comptes sans abonnement **so that** l'abonnement ait une raison d'être.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — Un compte sans abonnement peut faire 3 coachings par semaine ; le 4ᵉ est refusé avec un message qui dit quand le compteur se réinitialise.
+- [ ] AC2 — Lister ses combats n'est pas décompté : seule la lecture du résumé d'un combat par l'assistant l'est.
+- [ ] AC3 — Le site affiche à un compte sans abonnement combien de coachings lui restent cette semaine.
+- [ ] AC4 — Le compteur se réinitialise au début de la semaine suivante, selon la règle de semaine fixée au plan et affichée au joueur.
+- [ ] AC5 — Un appel refusé pour dépassement ne consomme rien et ne crée aucun conseil.
+- [ ] AC6 — Deux appels simultanés sur le dernier coaching disponible n'en laissent passer qu'un.
+
+### Dependencies
+s11-connect-ai-assistant
+
+### Agentic notes
+- AC2 est la définition même du produit payant : elle vient du PRD, elle ne s'invente pas.
+- AC6 est le piège classique d'un quota : sans lui, la limite se contourne.
+- Ce que voit un **abonné** est traité par s17, qui lève la limite.
+
+---
+
+## Story s17-subscribe — M'abonner pour un coaching illimité
+Source: docs/prd.md
+
+**As a** joueur **I want** m'abonner à 5,99 € par mois **so that** j'aie un coaching IA illimité.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Une page d'abonnement annonce le prix de 5,99 € par mois et ce qu'il comprend.
+- [ ] AC2 — La page d'abonnement indique que **l'abonnement à l'assistant IA du joueur lui-même n'est pas compris**.
+- [ ] AC3 — Un visiteur non connecté qui demande à s'abonner est d'abord envoyé vers la connexion, puis ramené à l'abonnement.
+- [ ] AC4 — **Le compte ne devient abonné que sur une confirmation du prestataire de paiement reçue et vérifiée côté serveur** ; une confirmation dont la signature est invalide est rejetée et ne change rien. Le retour du navigateur après paiement ne suffit pas.
+- [ ] AC5 — Une même confirmation du prestataire reçue deux fois ne crée qu'un seul abonnement et ne débite pas deux fois.
+- [ ] AC6 — Un abonné actif n'est plus soumis à la limite de 3 coachings par semaine.
+- [ ] AC7 — Le compteur de coachings affiche « illimité » à un abonné, et non un nombre restant.
+- [ ] AC8 — Un paiement refusé ou abandonné laisse le compte sans abonnement, avec un message clair et aucune limite levée.
+- [ ] AC9 — Un compte déjà abonné qui relance l'abonnement est informé qu'il l'est déjà, et aucun nouveau paiement ne lui est proposé.
+- [ ] AC10 — Le site ne conserve aucune donnée de carte bancaire.
+- [ ] AC11 — **L'ouverture de l'abonnement au public est commandée par un réglage, fermé par défaut.** Fermé : la page d'abonnement affiche que l'abonnement n'est pas encore ouvert, et aucun paiement ne peut être lancé. Ouvert : le parcours des critères ci-dessus s'applique.
+
+### Dependencies
+s01-sign-up-sign-in, s16-ai-coaching-weekly-limit
+
+### Agentic notes
+- **Risque (4)** : paiement récurrent par prestataire externe. Les états à couvrir sont un abonnement actif, un paiement refusé et un compte déjà abonné ; la résiliation et l'échec de renouvellement appartiennent à s18.
+- **Le retour du navigateur après paiement ne prouve rien.** Seule une notification signée du prestataire, vérifiée côté serveur, rend un compte abonné (AC4) — sinon l'abonnement se contourne en rejouant l'adresse de retour. Et le prestataire peut envoyer la même notification plusieurs fois, d'où AC5.
+- La page de paiement est fournie par le prestataire : aucune donnée de carte ne passe par le site ni n'y est conservée (AC10, contrainte du PRD). Le produit exact du prestataire se fixe **en recherche**.
+- Développement et tests en **mode test** du prestataire uniquement. Les clés vont dans `.env.local`, jamais dans le dépôt ni dans une page.
+- AC11 est un **réglage**, pas une date ni un jalon : il se teste dans ses deux états, et aucune story ultérieure n'a besoin de le contredire. Ouvrir ce réglage est une décision humaine, hors code, qui demande **deux** choses réunies : la résiliation livrée (s18) — sinon on vend un abonnement que personne ne peut arrêter — et le **statut juridique**, que le PRD déclare pas encore en place. Ni l'une ni l'autre n'est un critère de cette story.
+
+---
+
+## Story s18-manage-subscription — Gérer et résilier mon abonnement
+Source: docs/prd.md
+
+**As a** abonné **I want** voir et résilier mon abonnement **so that** je garde la main sur ce que je paie.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Une page de mon compte affiche l'état de mon abonnement et la date de sa prochaine échéance.
+- [ ] AC2 — Je peux résilier ; l'écran confirme la résiliation et annonce jusqu'à quand l'accès reste ouvert.
+- [ ] AC3 — Un abonnement résilié reste actif jusqu'à la fin de la période déjà payée, puis le compte repasse à 3 coachings par semaine.
+- [ ] AC4 — Un échec de renouvellement repasse le compte en non abonné et le lui dit, sans supprimer ses données.
+- [ ] AC5 — Un compte sans abonnement voit sur cette page qu'il n'en a pas, avec un lien vers l'abonnement.
+- [ ] AC6 — Résilier deux fois de suite ne produit ni erreur ni double traitement.
+
+### Dependencies
+s17-subscribe
+
+### Agentic notes
+- **Risque (4)** : les états du cycle de vie d'un abonnement arrivent de l'extérieur et pas toujours dans l'ordre. AC4 et AC6 sont là pour ça.
+- Une fois cette story livrée, la restriction d'AC8 de s17 est levée et l'abonnement peut s'ouvrir au public — sous réserve du statut juridique.
+- Le PRD ne prévoit pas la consultation des factures : hors périmètre tant qu'un intent ne l'ajoute pas.
+
+---
+
+## Story s19-my-warcraftlogs-access — Renseigner mon accès Warcraft Logs
+Source: docs/prd.md
+
+**As a** abonné **I want** renseigner mon propre accès à l'API Warcraft Logs **so that** le site puisse comparer mes combats aux meilleurs joueurs.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — Un abonné renseigne son accès Warcraft Logs depuis son compte ; le site vérifie qu'il fonctionne avant de l'accepter.
+- [ ] AC2 — Un accès invalide est refusé avec un message clair et rien n'est conservé.
+- [ ] AC3 — Un accès accepté n'est jamais réaffiché en clair : la page indique seulement qu'un accès est enregistré, et depuis quand.
+- [ ] AC4 — Je peux retirer mon accès ; la comparaison aux meilleurs redevient indisponible et le dit.
+- [ ] AC5 — Un compte sans abonnement n'accède pas à cette page, et l'appel direct de l'enregistrement est refusé.
+- [ ] AC6 — Un accès devenu invalide ou révoqué côté Warcraft Logs produit un message clair à la prochaine utilisation, sans casser le reste du site.
+
+### Dependencies
+s17-subscribe
+
+### Agentic notes
+- **Le site n'a pas de clé propre** : c'est une décision de périmètre du PRD, et elle supprime le risque de quota global. Ne jamais introduire de clé de repli côté site.
+- L'accès est une **donnée sensible** : conservé sans jamais être réaffiché (AC3), supprimé avec le compte (s21).
+- La forme exacte de cet accès côté Warcraft Logs (clé simple, ou identifiant et secret), ses limites d'appels et ce que ses conditions d'utilisation disent d'un usage par un tiers sont **à vérifier en recherche avant le plan de cette story**. Si les conditions l'interdisent, s19 et s20 s'arrêtent et remontent au porteur.
+
+---
+
+## Story s20-compare-with-top-players — Me comparer aux meilleurs joueurs de ma spé
+Source: docs/prd.md
+
+**As a** abonné **I want** comparer mon combat aux meilleurs joueurs de ma spécialisation **so that** je voie ce que font ceux qui réussissent.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Sur un de mes combats, un abonné ayant renseigné son accès voit son chiffre clé face à celui des meilleurs joueurs de sa classe et spécialisation, sur le même boss et la même difficulté.
+- [ ] AC2 — L'écart est affiché en pourcentage, et la date de la référence utilisée est indiquée.
+- [ ] AC3 — Un compte sans abonnement, ou sans accès renseigné, voit un message qui dit laquelle des deux conditions manque, pas un écran vide.
+- [ ] AC4 — Warcraft Logs indisponible ou quota de l'abonné épuisé : un message clair, et le reste de la page du combat continue de s'afficher.
+- [ ] AC5 — Aucune référence disponible pour cette classe, spécialisation, boss et difficulté : un message explicite.
+- [ ] AC6 — L'assistant IA branché peut lire cette comparaison pour mes combats.
+- [ ] AC7 — Un personnage tank voit que la comparaison ne s'applique pas à lui, avec la raison.
+
+### Dependencies
+s10-boss-progress-history, s11-connect-ai-assistant, s19-my-warcraftlogs-access
+
+### Agentic notes
+- **Risque (4)** : dépendance à une API tierce appelée avec l'accès d'un joueur. AC4 est le cas normal, pas l'exception — un quota personnel s'épuise.
+- Le PRD limite strictement l'usage de l'API à cette comparaison : aucun import de rapport, aucun classement.
+- AC6 ferme la boucle du coaching : la comparaison n'a de valeur que si l'assistant peut s'appuyer dessus.
+
+---
+
+## Story s21-delete-my-account — Supprimer mon compte et toutes mes données
+Source: docs/prd.md
+
+**As a** joueur **I want** supprimer mon compte et toutes mes données **so that** j'exerce mon droit à l'effacement.
+
+### Complexity
+2
+
+### Acceptance criteria
+- [ ] AC1 — Une page de mon compte propose la suppression, avec une confirmation explicite avant d'agir.
+- [ ] AC2 — Après suppression, la connexion avec mes anciens identifiants est refusée.
+- [ ] AC3 — La suppression efface mes logs, mes combats, mes conseils, mes personnages, mon accès Warcraft Logs et mon réglage d'opt-in.
+- [ ] AC4 — Après suppression, je n'apparais plus dans aucune comparaison d'un autre joueur.
+- [ ] AC5 — Un abonnement actif est résilié par la suppression, et le prestataire de paiement n'est plus sollicité ensuite.
+- [ ] AC6 — Les appels de mon assistant IA sont refusés après la suppression.
+- [ ] AC7 — Annuler à la confirmation ne supprime rien.
+
+### Dependencies
+s01-sign-up-sign-in, s02-upload-log-list-fights, s11-connect-ai-assistant, s14-ai-advice-on-fight, s15-compare-with-opt-in, s17-subscribe, s19-my-warcraftlogs-access
+
+### Agentic notes
+- Placée après toutes les stories qui créent de la donnée : **une suppression incomplète est un manquement RGPD**, et AC3 doit couvrir tout ce qui existe à ce moment-là.
+- Toute story ajoutée plus tard qui stocke une donnée personnelle doit compléter AC3. À rappeler à sa revue.
+- AC5 évite le pire des cas : un compte supprimé qui continue d'être débité.
+
+---
+
+## Story s22-admin-manage-users — Gérer les utilisateurs (admin)
+Source: docs/prd.md
+
+**As a** administrateur **I want** voir les comptes et désactiver un compte abusif **so that** je protège le site.
+
+### Complexity
+2
+
+### Acceptance criteria
+- [ ] AC1 — Un administrateur voit la liste des comptes avec leur date de création et leur état (actif, désactivé, abonné ou non).
+- [ ] AC2 — Il désactive un compte ; ce compte ne peut plus se connecter et ses appels d'assistant sont refusés.
+- [ ] AC3 — Il réactive un compte désactivé, qui peut se reconnecter.
+- [ ] AC4 — Un compte joueur ne peut ni ouvrir cette page ni appeler la désactivation.
+- [ ] AC5 — Un administrateur ne peut pas se désactiver lui-même.
+
+### Dependencies
+s12-admin-write-doctrine
+
+### Agentic notes
+- Le rôle administrateur et sa frontière d'autorisation existent déjà grâce à s12 : les réutiliser, ne pas en créer une seconde.
+- Désactiver n'est pas supprimer : la suppression reste le droit du joueur (s21).
+- AC5 évite de perdre tout accès administrateur par une fausse manœuvre.
+
+---
+
+## Story s23-admin-delete-log — Supprimer un log (admin)
+Source: docs/prd.md
+
+**As a** administrateur **I want** retirer un log problématique **so that** le site reste propre.
+
+### Complexity
+2
+
+### Acceptance criteria
+- [ ] AC1 — Un administrateur retire un log ; il n'apparaît plus ni chez son propriétaire, ni dans les comparaisons.
+- [ ] AC2 — Les combats, chiffres et conseils rattachés à ce log sont retirés avec lui.
+- [ ] AC3 — La progression du joueur sur le boss concerné se recalcule sans l'essai retiré.
+- [ ] AC4 — Un compte joueur ne peut pas retirer le log d'un autre joueur.
+- [ ] AC5 — Le retrait demande une confirmation explicite.
+
+### Dependencies
+s02-upload-log-list-fights, s12-admin-write-doctrine
+
+### Agentic notes
+- AC3 est le piège : retirer un log sans recalculer la progression laisse des écarts faux à l'écran.
+- Référence : aucune ; c'est une fonction de modération propre à ce produit.
+
+---
+
+## Story s24-share-fight-discord — Partager un combat sur Discord
+Source: docs/prd.md
+
+**As a** joueur **I want** publier mon combat dans un salon Discord **so that** ma guilde voie ma progression.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — Dans mes paramètres, j'enregistre l'adresse de webhook d'un salon Discord ; **une adresse qui n'est pas un webhook Discord est refusée** avec un message, et rien n'est conservé.
+- [ ] AC2 — Sans adresse de webhook enregistrée, le bouton de partage invite à en configurer une.
+- [ ] AC3 — Depuis la page d'un de mes combats, le partage publie dans ce salon : boss, difficulté, résultat, mon chiffre clé, l'écart en % avec mon essai précédent et mon dernier conseil.
+- [ ] AC4 — Un combat sans conseil enregistré est publié sans la ligne de conseil, pas avec une ligne vide.
+- [ ] AC5 — Un premier essai sans essai précédent est publié sans écart de progression, avec une mention explicite.
+- [ ] AC6 — **Un conseil contenant une mention Discord (`@everyone`, `@here`, un rôle ou un membre) est publié sans notifier personne.**
+- [ ] AC7 — Un conseil plus long que la limite d'un message Discord est tronqué, et le message publié reste lisible.
+- [ ] AC8 — Discord injoignable ou message refusé : un message clair, et le reste de la page du combat continue de s'afficher.
+- [ ] AC9 — Le message publié ne contient ni mon e-mail, ni les chiffres d'un autre joueur.
+- [ ] AC10 — Publier un combat qui n'est pas le mien est refusé.
+- [ ] AC11 — Supprimer mon compte supprime l'adresse de webhook enregistrée.
+
+### Dependencies
+s10-boss-progress-history, s14-ai-advice-on-fight
+
+### Agentic notes
+- Le PRD exclut tout bot Discord, toute liaison d'un compte Discord et toute autre plateforme : un envoi de message vers un webhook, rien de plus. L'adresse du webhook se crée dans les paramètres du salon (Intégrations).
+- **Le serveur n'appelle jamais une autre adresse que `discord.com/api/webhooks/…`.** Une adresse fournie par l'utilisateur et appelée telle quelle ouvre une classe d'attaque (requête sortante forgée vers une cible choisie par l'utilisateur). AC1 valide l'adresse, et la validation se fait côté serveur avant chaque envoi, pas seulement à l'enregistrement.
+- **L'adresse du webhook est un secret** : quiconque la connaît peut publier dans le salon. Jamais réaffichée en entier, jamais journalisée.
+- Le conseil vient d'une IA externe : donnée non fiable. AC6 et AC7 sont les deux conséquences — une mention injectée dans un conseil notifierait une guilde entière, et un conseil long serait refusé par Discord (limite de 2 000 caractères par message).
+- AC4 et AC5 sont les deux cas limites qui, non traités, publient un message incohérent — c'est ce qui se partage publiquement, donc ce qui se voit.
+- AC11 complète la suppression de compte (s21) sans créer de référence avant : c'est la story qui crée la donnée qui porte son effacement.
+- Cette story est aussi le canal de recrutement des testeurs annoncé dans les critères de succès du PRD.
