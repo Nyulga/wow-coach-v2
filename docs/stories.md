@@ -448,22 +448,27 @@ Source: docs/prd.md
 
 ### Acceptance criteria
 - [ ] AC1 — Une page d'abonnement annonce le prix de 5,99 € par mois et ce qu'il comprend.
-- [ ] AC2 — Un paiement par carte accepté active l'abonnement et le dit à l'écran.
-- [ ] AC3 — Un abonné actif n'est plus soumis à la limite de 3 coachings par semaine.
-- [ ] AC4 — Le compteur de coachings affiche « illimité » à un abonné, et non un nombre restant.
-- [ ] AC5 — Un paiement refusé laisse le compte sans abonnement, avec un message clair et aucune limite levée.
-- [ ] AC6 — Un compte déjà abonné qui relance l'abonnement est informé qu'il l'est déjà, et n'est pas débité une seconde fois.
-- [ ] AC7 — Le site ne conserve aucune donnée de carte bancaire.
-- [ ] AC8 — Tant que la résiliation (s18) n'est pas livrée, l'abonnement n'est pas ouvert au public : l'accès à la page d'abonnement est restreint aux comptes explicitement autorisés.
+- [ ] AC2 — La page d'abonnement indique que **l'abonnement à l'assistant IA du joueur lui-même n'est pas compris**.
+- [ ] AC3 — Un visiteur non connecté qui demande à s'abonner est d'abord envoyé vers la connexion, puis ramené à l'abonnement.
+- [ ] AC4 — **Le compte ne devient abonné que sur une confirmation du prestataire de paiement reçue et vérifiée côté serveur** ; une confirmation dont la signature est invalide est rejetée et ne change rien. Le retour du navigateur après paiement ne suffit pas.
+- [ ] AC5 — Une même confirmation du prestataire reçue deux fois ne crée qu'un seul abonnement et ne débite pas deux fois.
+- [ ] AC6 — Un abonné actif n'est plus soumis à la limite de 3 coachings par semaine.
+- [ ] AC7 — Le compteur de coachings affiche « illimité » à un abonné, et non un nombre restant.
+- [ ] AC8 — Un paiement refusé ou abandonné laisse le compte sans abonnement, avec un message clair et aucune limite levée.
+- [ ] AC9 — Un compte déjà abonné qui relance l'abonnement est informé qu'il l'est déjà, et aucun nouveau paiement ne lui est proposé.
+- [ ] AC10 — Le site ne conserve aucune donnée de carte bancaire.
+- [ ] AC11 — Tant que la résiliation (s18) n'est pas livrée, l'abonnement n'est pas ouvert au public : l'accès à la page d'abonnement est restreint aux comptes explicitement autorisés.
 
 ### Dependencies
 s01-sign-up-sign-in, s16-ai-coaching-weekly-limit
 
 ### Agentic notes
 - **Risque (4)** : paiement récurrent par prestataire externe. Les états à couvrir sont un abonnement actif, un paiement refusé et un compte déjà abonné ; la résiliation et l'échec de renouvellement appartiennent à s18.
-- AC8 est une règle de mise en production, et elle est testable : sans elle, on vend un abonnement que personne ne peut résilier.
-- Contrainte légale du PRD : ouvrir l'abonnement au public demande un statut juridique **pas encore en place**. Le développement et les tests se font en mode test du prestataire.
-- AC7 est une obligation, pas une précaution : c'est le prestataire qui garde la carte.
+- **Le retour du navigateur après paiement ne prouve rien.** Seule une notification signée du prestataire, vérifiée côté serveur, rend un compte abonné (AC4) — sinon l'abonnement se contourne en rejouant l'adresse de retour. Et le prestataire peut envoyer la même notification plusieurs fois, d'où AC5.
+- La page de paiement est fournie par le prestataire : aucune donnée de carte ne passe par le site ni n'y est conservée (AC10, contrainte du PRD). Le produit exact du prestataire se fixe **en recherche**.
+- Développement et tests en **mode test** du prestataire uniquement. Les clés vont dans `.env.local`, jamais dans le dépôt ni dans une page.
+- AC11 est une règle de mise en production, et elle est testable : sans elle, on vend un abonnement que personne ne peut résilier.
+- Contrainte légale du PRD : ouvrir l'abonnement au public demande un statut juridique **pas encore en place**.
 
 ---
 
@@ -631,17 +636,26 @@ Source: docs/prd.md
 3
 
 ### Acceptance criteria
-- [ ] AC1 — Depuis la page d'un combat, je renseigne un salon Discord et je publie mon chiffre clé, ma progression et mon dernier conseil.
-- [ ] AC2 — Un combat sans conseil enregistré est publié sans la ligne de conseil, pas avec une ligne vide.
-- [ ] AC3 — Un premier essai sans essai précédent est publié sans écart de progression, avec une mention explicite.
-- [ ] AC4 — Discord injoignable ou salon refusé : un message clair, et le reste du site fonctionne normalement.
-- [ ] AC5 — Le message publié ne contient ni mon e-mail, ni les données d'un autre joueur.
-- [ ] AC6 — Publier un combat qui n'est pas le mien est refusé.
+- [ ] AC1 — Dans mes paramètres, j'enregistre l'adresse de webhook d'un salon Discord ; **une adresse qui n'est pas un webhook Discord est refusée** avec un message, et rien n'est conservé.
+- [ ] AC2 — Sans adresse de webhook enregistrée, le bouton de partage invite à en configurer une.
+- [ ] AC3 — Depuis la page d'un de mes combats, le partage publie dans ce salon : boss, difficulté, résultat, mon chiffre clé, l'écart en % avec mon essai précédent et mon dernier conseil.
+- [ ] AC4 — Un combat sans conseil enregistré est publié sans la ligne de conseil, pas avec une ligne vide.
+- [ ] AC5 — Un premier essai sans essai précédent est publié sans écart de progression, avec une mention explicite.
+- [ ] AC6 — **Un conseil contenant une mention Discord (`@everyone`, `@here`, un rôle ou un membre) est publié sans notifier personne.**
+- [ ] AC7 — Un conseil plus long que la limite d'un message Discord est tronqué, et le message publié reste lisible.
+- [ ] AC8 — Discord injoignable ou message refusé : un message clair, et le reste de la page du combat continue de s'afficher.
+- [ ] AC9 — Le message publié ne contient ni mon e-mail, ni les chiffres d'un autre joueur.
+- [ ] AC10 — Publier un combat qui n'est pas le mien est refusé.
+- [ ] AC11 — Supprimer mon compte supprime l'adresse de webhook enregistrée.
 
 ### Dependencies
 s10-boss-progress-history, s14-ai-advice-on-fight
 
 ### Agentic notes
-- Le PRD exclut tout bot Discord et toute autre plateforme : un envoi de message, rien de plus.
-- AC2 et AC3 sont les deux cas limites qui, non traités, publient un message incohérent — c'est ce qui se partage publiquement, donc ce qui se voit.
+- Le PRD exclut tout bot Discord, toute liaison d'un compte Discord et toute autre plateforme : un envoi de message vers un webhook, rien de plus. L'adresse du webhook se crée dans les paramètres du salon (Intégrations).
+- **Le serveur n'appelle jamais une autre adresse que `discord.com/api/webhooks/…`.** Une adresse fournie par l'utilisateur et appelée telle quelle ouvre une classe d'attaque (requête sortante forgée vers une cible choisie par l'utilisateur). AC1 valide l'adresse, et la validation se fait côté serveur avant chaque envoi, pas seulement à l'enregistrement.
+- **L'adresse du webhook est un secret** : quiconque la connaît peut publier dans le salon. Jamais réaffichée en entier, jamais journalisée.
+- Le conseil vient d'une IA externe : donnée non fiable. AC6 et AC7 sont les deux conséquences — une mention injectée dans un conseil notifierait une guilde entière, et un conseil long serait refusé par Discord (limite de 2 000 caractères par message).
+- AC4 et AC5 sont les deux cas limites qui, non traités, publient un message incohérent — c'est ce qui se partage publiquement, donc ce qui se voit.
+- AC11 complète la suppression de compte (s21) sans créer de référence avant : c'est la story qui crée la donnée qui porte son effacement.
 - Cette story est aussi le canal de recrutement des testeurs annoncé dans les critères de succès du PRD.
